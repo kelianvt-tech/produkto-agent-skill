@@ -1,0 +1,38 @@
+# Off-site: the pages AI reads instead of yours
+
+AI assistants build product recommendations largely from pages other than the store's own: "best of"
+lists, buying guides, reviews, videos. Being on the pages they already cite is often the fastest way in.
+
+## Which pages
+From `answers.jsonl`, on the **winnable** questions, take the cited pages that name competitors and not
+the store. Keep: editorial "best X" lists, buying guides, roundups, review articles, YouTube reviews.
+Skip: other brands' own stores, marketplaces (Amazon, Walmart), forums and Reddit threads (there you
+answer as yourself, you don't pitch), and pages older than about two years.
+
+Rank: cited in more answers first; small and mid-size sites before big publications (a niche blog is far
+more likely to add a small brand than a national magazine); a page that fits what makes the store
+different (its niche, its story, its price) goes up.
+
+## Who to contact
+Open the page with your web tool. In this order: the author named on the page (their author page or
+site bio), then the site's contact / "write for us" / "submit a product" / press page. Write down where
+you found the address. **Never guess an email address.** If none is public, say where to reach them
+(contact form, the channel's About tab for YouTube).
+
+## The pitch (one per page)
+- Greeting: a first name only when the page gives one; otherwise "Hi,".
+- First line: one friendly, plain line about their page, from its title ("I came across your guide to
+  night walks with dogs."). Never an invented compliment.
+- Next: what makes the store different (who runs it, where it's from, how it's made), only if the store
+  says it. Then one sentence on why the product fits their page.
+- Ask one thing: would they consider it for the page. Offer a free sample.
+- At most 110 words, short paragraphs, no bullets, no exclamation marks, no emoji, no em dashes.
+- **No links** (cold emails with links land in spam); share the page once they reply.
+- Never promise results, never mention AI or search, never criticise another brand.
+- Sign off "[Your name]" and "[Your role], <brand>".
+- Subject: at most 8 words, the store's angle in it.
+
+## Output: fixes/offsite.md
+For each page (up to 8): title and address, how many answers cited it, why it's a good target, who to
+contact and where you found them, then the subject and pitch. One follow-up at most, a week later, if no
+reply.

@@ -1,0 +1,14 @@
+{
+  "name": "produkto",
+  "description": "Free AI shopping visibility skills from the team at Produkto (getprodukto.com)",
+  "owner": { "name": "Produkto", "url": "https://getprodukto.com" },
+  "plugins": [
+    {
+      "name": "produkto-agent",
+      "source": "./",
+      "description": "The Produkto agent as a free Claude skill: checks which of a store's products AI recommends, then rewrites product pages, drafts buying guides, finds the lists to get on with a pitch for each, and fixes what blocks AI crawlers.",
+      "license": "MIT",
+      "homepage": "https://getprodukto.com/free-skill"
+    }
+  ]
+}

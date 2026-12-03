@@ -1,0 +1,8 @@
+{
+  "name": "produkto-agent",
+  "version": "1.0.0",
+  "description": "The Produkto agent as a free Claude skill: checks which of a store's products AI recommends, then rewrites product pages, drafts buying guides, finds the lists to get on with a pitch for each, and fixes what blocks AI crawlers.",
+  "author": { "name": "Produkto", "url": "https://getprodukto.com" },
+  "homepage": "https://getprodukto.com/free-skill",
+  "license": "MIT"
+}

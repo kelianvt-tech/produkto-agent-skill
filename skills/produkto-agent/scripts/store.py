@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Read an online store's public catalog and write store.json.
+"""Read a brand's public site (and, for an online store, its catalog) and write store.json.
 
-    python3 store.py <store-url> <output-folder>
+    python3 store.py <site-url> <output-folder>
 
-Shopify stores publish /meta.json (name, country, currency) and /products.json (the catalog). Both are public
-and read once, politely. Anything else (not Shopify, blocked, empty) is reported so the agent can read the
-store by hand instead. Standard library only.
+Shopify stores publish /meta.json (name, country, currency) and /products.json (the catalog); both are read
+once, politely. Any other site (or a store that blocks those) is read from its homepage and sitemap: the
+key pages (about, pricing, product or service pages) and the structured data they carry (Organization,
+Product with price and availability). store.json says which mode it ended in:
+  "store"  a product catalog was found (Shopify, or Product markup on the site's own pages)
+  "brand"  no catalog: work at brand level from the pages
+Standard library only.
 """
 import html
 import json
@@ -18,7 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ProduktoAgentSkill/1.0 (+https://getprodukto.com/free-skill)'
+UA = 'ProduktoAgentSkill/2.0 (+https://getprodukto.com/free-skill)'  # an honest name: Shopify blocks scripts that pretend to be a browser
 MAX_PAGES = 8            # 250 products a page
 FOCUS = 6
 
@@ -116,6 +120,187 @@ def pick_focus(products, n=FOCUS):
     return out
 
 
+SITE_PAGES = 14          # pages read from the sitemap when the site isn't a Shopify catalog
+KIND_RULES = [           # first match wins, on the address path
+    ('product', r'/(products?|shop|store|p|item|buy)/[^/]+'),
+    ('collection', r'/(collections?|categor(y|ies)|c)/'),
+    ('pricing', r'/(pricing|plans|price)'),
+    ('about', r'/(about|our-story|story|company|team|mission)'),
+    ('contact', r'/(contact|support|help|faq)'),
+    ('policy', r'/(shipping|returns?|refund|warranty|privacy|terms|legal|policies)'),
+    ('article', r'/(blog|news|journal|guides?|learn|resources|articles?|posts?)/.'),
+    ('service', r'/(services?|solutions?|features?|product|platform|use-cases?|industries)'),
+]
+READ_ORDER = ['product', 'pricing', 'service', 'about', 'collection', 'contact', 'article', 'policy', 'other']
+
+
+def kind_of(url):
+    path = urllib.parse.urlsplit(url).path.lower() or '/'
+    if path in ('/', ''):
+        return 'home'
+    for k, rx in KIND_RULES:
+        if re.search(rx, path):
+            return k
+    return 'other'
+
+
+def sitemap_urls(origin, limit=400):
+    """Addresses from the sitemaps listed in robots.txt, else /sitemap.xml; follows one level of index."""
+    s, _, robots = get(origin + '/robots.txt')
+    maps = re.findall(r'(?im)^\s*sitemap:\s*(\S+)', robots if s == 200 else '') or [origin + '/sitemap.xml']
+    seen, out = set(), []
+    for m in maps[:5]:
+        s, _, body = get(m)
+        if s != 200:
+            continue
+        locs = re.findall(r'<loc>\s*([^<\s]+)\s*</loc>', body)
+        if '<sitemapindex' in body:
+            for sub in locs[:8]:
+                s2, _, b2 = get(sub)
+                if s2 == 200:
+                    locs2 = re.findall(r'<loc>\s*([^<\s]+)\s*</loc>', b2)
+                    out += [u for u in locs2 if u not in seen and not seen.add(u)]
+        else:
+            out += [u for u in locs if u not in seen and not seen.add(u)]
+        if len(out) >= limit:
+            break
+    bare = lambda u: re.sub(r'^www\.', '', (urllib.parse.urlsplit(u).hostname or '').lower())
+    keep = [u for u in out if bare(u) == bare(origin) and not re.search(r'\.(jpe?g|png|webp|gif|pdf|xml)$', u, re.I)]
+    return keep[:limit]
+
+
+def _jsonld(body):
+    items = []
+    for raw in re.findall(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>', body, re.S | re.I):
+        try:
+            data = json.loads(html.unescape(raw.strip()))
+        except ValueError:
+            continue
+        stack = data if isinstance(data, list) else [data]
+        while stack:
+            d = stack.pop()
+            if isinstance(d, list):
+                stack += d
+            elif isinstance(d, dict):
+                if '@graph' in d:
+                    stack += d['@graph'] if isinstance(d['@graph'], list) else [d['@graph']]
+                items.append(d)
+    return items
+
+
+def _types(d):
+    t = d.get('@type')
+    return [x.lower() for x in (t if isinstance(t, list) else [t]) if isinstance(x, str)]
+
+
+def _meta(body, name):
+    m = re.search(r'<meta[^>]+(?:name|property)=["\']%s["\'][^>]*content=["\']([^"\']*)' % re.escape(name), body, re.I) or \
+        re.search(r'<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:name|property)=["\']%s["\']' % re.escape(name), body, re.I)
+    return html.unescape(m.group(1)).strip() if m else None
+
+
+def _first(rx, body):
+    m = re.search(rx, body, re.S | re.I)
+    return text(m.group(1), 200) if m else None
+
+
+def _offer(d):
+    offers = d.get('offers')
+    offers = offers if isinstance(offers, list) else [offers] if offers else []
+    prices, cur, avail = [], None, None
+    for o in offers:
+        if not isinstance(o, dict):
+            continue
+        for k in ('price', 'lowPrice', 'highPrice'):
+            try:
+                prices.append(float(str(o.get(k)).replace(',', '')))
+            except (TypeError, ValueError):
+                pass
+        cur = cur or o.get('priceCurrency')
+        avail = avail or (str(o.get('availability') or '').rsplit('/', 1)[-1] or None)
+    return (min(prices) if prices else None, max(prices) if prices else None, cur, avail)
+
+
+def read_page(url):
+    s, final, body = get(url)
+    page = {'url': final if s == 200 else url, 'status': s, 'kind': kind_of(url)}
+    if s != 200 or '<' not in body:
+        return page, [], []
+    ld = _jsonld(body)
+    page.update(title=_first(r'<title[^>]*>(.*?)</title>', body), h1=_first(r'<h1[^>]*>(.*?)</h1>', body),
+                meta_description=_meta(body, 'description'), structured_data=sorted({t for d in ld for t in _types(d)}),
+                text=text(re.sub(r'(?is)<(nav|header|footer)[^>]*>.*?</\1>', ' ', body), 1500))
+    products = []
+    for d in ld:
+        if 'product' in _types(d) or 'productgroup' in _types(d):
+            lo, hi, cur, avail = _offer(d)
+            brand = d.get('brand')
+            products.append({
+                'title': d.get('name'), 'handle': urllib.parse.urlsplit(page['url']).path.strip('/').split('/')[-1] or
+                re.sub(r'[^a-z0-9]+', '-', str(d.get('name') or 'product').lower()).strip('-'),
+                'url': d.get('url') or page['url'], 'type': d.get('category') or 'Other',
+                'vendor': brand.get('name') if isinstance(brand, dict) else brand,
+                'price_min': lo, 'price_max': hi, 'currency': cur, 'available': (avail or 'InStock').lower() != 'outofstock',
+                'description': text(d.get('description') or '', 1200) or page.get('text', '')[:1200],
+                'from': 'page markup'})
+    return page, products, ld
+
+
+def read_site(origin, store):
+    """Brand mode: homepage + the key sitemap pages. Fills store in place."""
+    s, final, body = get(origin)
+    if s != 200:
+        store['site_error'] = 'Could not read the homepage (HTTP %s).' % s
+        return
+    urls = sitemap_urls(origin)
+    if len(urls) < 5:  # tiny or missing sitemap: add the homepage's own links
+        bare = re.sub(r'^www\.', '', urllib.parse.urlsplit(origin).hostname or '')
+        for href in re.findall(r'<a[^>]+href=["\']([^"\'#]+)', body, re.I):
+            u = urllib.parse.urljoin(origin + '/', html.unescape(href)).split('?')[0]
+            if re.sub(r'^www\.', '', urllib.parse.urlsplit(u).hostname or '') == bare and u not in urls:
+                urls.append(u)
+    by_kind = {}
+    for u in urls:
+        by_kind.setdefault(kind_of(u), []).append(u)
+    pick, i = [], 0
+    while len(pick) < SITE_PAGES and any(i < len(by_kind.get(k, [])) for k in READ_ORDER):
+        for k in READ_ORDER:
+            lst = by_kind.get(k, [])
+            if i < len(lst) and len(pick) < SITE_PAGES:
+                pick.append(lst[i])
+        i += 1
+    pages, products, seen = [], [], set()
+    home, prods, ld = read_page(origin + '/')
+    pages.append(home)
+    for d in ld:
+        if 'organization' in _types(d) or 'onlinestore' in _types(d) or 'corporation' in _types(d):
+            store.setdefault('name', d.get('name'))
+            store['same_as'] = d.get('sameAs') if isinstance(d.get('sameAs'), list) else ([d['sameAs']] if d.get('sameAs') else [])
+    allp = prods
+    for u in pick:
+        if u.rstrip('/') == origin.rstrip('/'):
+            continue
+        pg, pr, _ = read_page(u)
+        pages.append(pg)
+        allp += pr
+        time.sleep(0.5)
+    for p in allp:
+        key = (p['title'], p['url'])
+        if p['title'] and key not in seen:
+            seen.add(key)
+            products.append(p)
+    store.update(name=store.get('name') or _meta(body, 'og:site_name') or home.get('title'),
+                 description=store.get('description') or _meta(body, 'description') or _meta(body, 'og:description'),
+                 language=(_first(r'<html[^>]*\blang=["\']([^"\']+)', body) or None),
+                 sitemap_pages=len(urls), page_kinds={k: len(v) for k, v in by_kind.items()}, pages=pages)
+    for p in products:
+        p['vendor'] = p.get('vendor') or store.get('name')
+    if products:
+        store['currency'] = store.get('currency') or next((p['currency'] for p in products if p.get('currency')), None)
+        store.update(products=products, product_count=len(products),
+                     focus=[p['handle'] for p in products if p['available']][:FOCUS])
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -144,10 +329,19 @@ def main():
         time.sleep(1)
 
     if not products:
-        store['catalog_error'] = ('Could not read %s/products.json (HTTP %s). The store may not be on Shopify or '
-                                  'may block it. Read the homepage and product pages by hand.' % (origin, s))
-        print(store['catalog_error'])
+        store['catalog_note'] = 'No Shopify catalog at %s/products.json (HTTP %s): read the site instead.' % (origin, s)
+        read_site(origin, store)
+        store['platform'] = 'shopify (catalog blocked)' if store['platform'] == 'shopify' else 'other'
+        store['mode'] = 'store' if store.get('products') else 'brand'
+        if store.get('site_error'):
+            print(store['site_error'], 'Read the homepage and key pages by hand (references/store-json.md).')
+        else:
+            print('%s: %s mode, %d pages in the sitemap, %d read, %d products with price markup.' % (
+                store.get('name') or origin, store['mode'], store.get('sitemap_pages', 0), len(store.get('pages', [])),
+                len(store.get('products') or [])))
+            print('Page kinds:', ', '.join('%s %d' % kv for kv in store.get('page_kinds', {}).items()) or 'none')
     else:
+        store['mode'] = 'store'
         types = {}
         for p in products:
             types[p['type']] = types.get(p['type'], 0) + 1

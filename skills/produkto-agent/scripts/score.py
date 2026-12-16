@@ -76,8 +76,8 @@ def main():
     L = ['# Score', '',
          '%s was named in **%d of %d answers (%s%%)**.' % (store_brand or 'The store', len(named), total, out['rate']),
          'Average position when named: %s.' % (out['avg_position'] if out['avg_position'] else 'not named'),
-         'Share of voice (store mentions out of all brand mentions): %s%%.' % out['share_of_voice'],
-         'The store\'s own site was cited in %d answers.' % out['own_site_cited'], '',
+         'Share of voice (your mentions out of all brand mentions): %s%%.' % out['share_of_voice'],
+         'Your own site was cited in %d answers.' % out['own_site_cited'], '',
          '## Brands named most instead', '', '| Brand | Answers |', '|---|---|']
     L += ['| %s | %d |' % (b, c) for b, c in out['brands']]
     L += ['', '## Sites cited most', '', '| Site | Answers |', '|---|---|']

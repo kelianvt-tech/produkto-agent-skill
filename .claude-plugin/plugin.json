@@ -1,8 +1,11 @@
 {
   "name": "produkto-agent",
-  "version": "1.0.0",
-  "description": "The Produkto agent as a free Claude skill: checks which of a store's products AI recommends, then rewrites product pages, drafts buying guides, finds the lists to get on with a pitch for each, and fixes what blocks AI crawlers.",
-  "author": { "name": "Produkto", "url": "https://getprodukto.com" },
+  "version": "2.0.0",
+  "description": "Free Claude skills from Produkto for AI visibility, for any brand or online store: checks whether ChatGPT, Perplexity and Google name you or your competitors and which pages they read, then drafts the pitches to the lists AI cites, reviews, YouTube and community work, guides and page fixes, crawler fixes, and a ranked 90-day plan. Writes files, never publishes or sends.",
+  "author": {
+    "name": "Produkto",
+    "url": "https://getprodukto.com"
+  },
   "homepage": "https://getprodukto.com/free-skill",
   "license": "MIT"
 }

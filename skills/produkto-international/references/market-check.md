@@ -30,8 +30,7 @@ How to do it:
 4. Paste each into a file in `answers/`, named `<market>-<assistant>.md`
    (for example `es-chatgpt.md`), one heading per question.
 
-Assistants: ChatGPT (search on), Perplexity, Google AI Mode, Google (normal results, top 5 links),
-Copilot.
+Assistants: Google, ChatGPT, and Claude.
 
 ## Questions
 1. <question>
@@ -44,7 +43,7 @@ is a hint, not proof: answers vary by person, place and moment. Write who ran it
 When answers come in, add one line per answer to `produkto/<domain>/answers.jsonl` in the entry skill's
 format, with two extra fields:
 ```json
-{"question": "mejor cafetera para oficina", "engine": "perplexity", "market": "es-ES",
+{"question": "mejor cafetera para oficina", "engine": "claude", "market": "es-ES",
  "named": [{"brand": "Rival", "product": null}], "store_named": false, "store_position": null,
  "cited": ["https://www.example.es/mejores-cafeteras"], "brand_version_cited": null,
  "price_shown": null}

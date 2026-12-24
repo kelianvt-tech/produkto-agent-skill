@@ -43,10 +43,10 @@ Two ways in, plus the open web.
   pricier than the brand itself.
 - ChatGPT can show sponsored products. Keep sponsored and unpaid appearances apart in the log.
 
-## Perplexity
-Perplexity offers shopping answers and has had a programme for merchants. Read its current help and
-merchant pages for who qualifies and how to send product data. Its crawler, PerplexityBot, also needs
-access to the product pages.
+## Claude
+Claude shopping answers read product pages and merchant data from the open web. Claude-SearchBot and
+Claude-User need access to the product pages. Check Anthropic's current crawler and shopping notes
+before writing a status.
 
 ## Microsoft Copilot
 Copilot shopping results come through Microsoft Merchant Center. Check only if the brand's buyers use

@@ -108,7 +108,7 @@ with IP addresses.
 
 ## google-pages.md layout
 ```
-# Google AI answers by page: <site>, <date>
+# Google answers by page: <site>, <date>
 Data: <date range>, <country>, <how exported>; AI report from <first date>; spot checks <n> searches on <dates>
 | Page | Group | AI impressions (3 mo) | Clicks vs last year | Outcomes vs last year | AI Overview cited | AI Mode cited | Action |
 ## Eligibility problems

@@ -57,8 +57,8 @@ not proof.
 
 ## 5. "How did you hear about us?" (draft; the owner adds it)
 Options, AI ones in the middle of the list, never first: Google search; a friend or colleague; social
-media; ChatGPT; Google's AI answer (AI Overview or AI Mode); Perplexity; Gemini; Copilot; Claude; another
-AI assistant; podcast or newsletter; something else (with a text box). Optional is fine. Store the answer
+media; Google; ChatGPT; Claude; another AI assistant; podcast or newsletter; something else (with a text
+box). Optional is fine. Store the answer
 with the customer or lead, and report counts each month next to GA4. People misremember, so show it as a
 range, not a correction.
 

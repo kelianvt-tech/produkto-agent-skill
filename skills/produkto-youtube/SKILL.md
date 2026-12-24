@@ -5,7 +5,7 @@ description: Finds the buyer questions where AI answers cite YouTube videos and 
 
 # Produkto YouTube
 
-Perplexity and Google's AI answers often point to YouTube videos, especially for how-to, setup,
+Google, ChatGPT, and Claude often point to YouTube videos, especially for how-to, setup,
 comparison and review questions. This skill finds the questions where that happens for the brand,
 starts with the creators whose reviews AI already reads, and then makes sure the brand's own videos
 say their answer in words an assistant can read: the title, the description, the chapters and the
@@ -45,8 +45,8 @@ Helpful:
   this skill stops after the creator part (step 3).
 
 With no access to anything: open every cited YouTube link yourself and read its page, look the same
-questions up on YouTube and on Google's Videos tab, and give the owner a paste pack so they can ask Perplexity,
-Google AI Mode and ChatGPT in a private window and paste the answers back.
+questions up on YouTube and on Google's Videos tab, and give the owner a paste pack so they can ask Google,
+ChatGPT, and Claude in a private window and paste the answers back.
 
 ## Ground rules
 
@@ -141,7 +141,7 @@ Update a video when the screens or prices in it go out of date.
 The owner pays DataForSEO per call, so follow the cost rules in `../produkto-agent/references/dataforseo.md` first (say the cost, wait for a
 yes, log every call). Use the helper `../produkto-agent/scripts/dfs.py`.
 - **Which videos AI cites:** filter the mentions database's most cited pages to youtube.com for each
-  category phrase, then confirm with live runs (AI Overviews and Perplexity cite videos most often in
+  category phrase, then confirm with live runs (Google, ChatGPT, and Claude cite videos most often in
   practice; check, don't assume).
 - **Live runs per app** of the questions you picked for video, 2 to 3 runs each, recorded in `answers.jsonl`.
 

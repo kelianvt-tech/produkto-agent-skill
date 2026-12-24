@@ -43,7 +43,7 @@ the date range next to it.
 - If a page shows a bot check, stop and ask the owner for a screenshot. Never try to get past it.
 
 ## The AI apps
-Put the buyer question to ChatGPT (search switched on), Perplexity, Gemini and Google AI Mode, each in
+Put the buyer question to Google, ChatGPT, and Claude, each in
 a private window, twice, or have the owner do it and paste the answers back. Note the topics and criteria
 that come back across runs, the sites cited, and any searches the app shows it ran. If produkto-agent
 already ran, `answers.jsonl` holds the cited addresses.

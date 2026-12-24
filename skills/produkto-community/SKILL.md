@@ -44,7 +44,7 @@ Helpful:
 
 With no access to anything: read the brand's public pages with your web tools, write 10-20 buyer
 questions yourself (say so in the output), search Google yourself, and give the owner a paste pack so
-they can ask ChatGPT, Perplexity and Google AI Mode in a private window and paste the answers back.
+they can ask Google, ChatGPT, and Claude in a private window and paste the answers back.
 
 ## Ground rules
 
@@ -84,7 +84,7 @@ Start from the buyer questions. For each one, note:
   the top 10 and in Google's discussions block.
 - `site:reddit.com <topic>`, `site:quora.com <topic>` and `site:linkedin.com/pulse <topic>` searches
   for the main topics. Google often ranks old threads, so note each thread's date.
-- Answers the owner pasted back from ChatGPT, Perplexity, Google AI Mode or Copilot, if any.
+- Answers the owner pasted back from Google, ChatGPT, Claude, etc., if any.
 
 Write `paste-pack.md` (or reuse the entry skill's) so the owner can check the assistants you can't run.
 

@@ -9,8 +9,8 @@ and the comparison is broken; write it in `changes.md` and treat that check as a
 1. Copy `produkto/<domain>/questions.md` and `store.json` into `results/checks/<date>/`. Don't edit the
    questions. New questions go at the bottom under a heading "Added <date>" and are compared only from
    the check they were added in.
-2. Same apps as the baseline. Your own web search is labelled `claude-web`. For ChatGPT (Temporary Chat,
-   search on), Perplexity, Gemini, Google AI Mode and Copilot, write a `paste-pack.md` with the same clean
+2. Same apps as the baseline. Your own web search is labelled `claude-web`. For Google, ChatGPT
+   (Temporary Chat, search on), and Claude, write a `paste-pack.md` with the same clean
    settings as before (private window, logged out or memory off, the same country) and let the owner
    paste answers into `answers/<app>.md`.
 3. Runs: twice per question for the questions that matter most to sales, once for the rest, the same as

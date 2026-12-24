@@ -51,7 +51,7 @@ product by name ("is the <product> waterproof").
 How to run them (keeps answers comparable from month to month):
 - Open a private window. In ChatGPT use a Temporary Chat with search on; in the others, log out or turn
   memory off. Stay in <country>.
-- Apps: ChatGPT, Perplexity, Gemini, Google (note the AI Overview, and AI Mode separately), Copilot.
+- Apps: Google, ChatGPT, and Claude.
 - Ask each question as written. Questions marked x3: ask three separate times (new chat each time).
 - Paste each answer and the links it shows into answers/<app>-<date>.md, like this:
 

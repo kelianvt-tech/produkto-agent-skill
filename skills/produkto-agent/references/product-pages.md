@@ -1,6 +1,6 @@
 # Product page fixes
 
-The rules the Produkto agent uses. A page AI shopping assistants can match to a buyer's question says
+The rules Produkto uses. A page AI shopping assistants can match to a buyer's question says
 plainly, early, what the product is, who it's for and the facts buyers filter on.
 
 ## Facts

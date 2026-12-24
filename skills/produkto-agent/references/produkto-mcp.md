@@ -1,7 +1,7 @@
 # Produkto's connector (optional, for Produkto customers)
 
 If the brand already uses Produkto, connect Produkto's MCP server and read its data instead of
-rebuilding it: its buyer questions, its daily answers from ChatGPT, Perplexity and Google, the sites AI
+rebuilding it: its buyer questions, its daily answers from Google, ChatGPT, and Claude, the sites AI
 cites, its Google Search Console data and its ranked fixes.
 
 ## Connect
@@ -20,7 +20,7 @@ cites, its Google Search Console data and its ranked fixes.
 | Google searches, clicks and positions from Search Console | `get_google_research`, `get_google_traffic` |
 | What to do first | `get_start_here`, `get_opportunities` |
 | The catalog | `get_catalog` |
-| Drafts the Content agent already wrote | `list_content`, `get_content_draft`, `get_article_refreshes` |
+| Drafts Produkto already wrote | `list_content`, `get_content_draft`, `get_article_refreshes` |
 
 When you use it, write the answers into this skill's own files (`answers.jsonl` with `engine` set to
 `chatgpt`, `perplexity` or `google-aio`) so the scripts and the other skills can read them, and say in the

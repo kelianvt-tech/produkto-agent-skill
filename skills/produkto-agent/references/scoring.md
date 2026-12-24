@@ -20,7 +20,7 @@ In brand mode, `product` holds the category the question is about.
  {"brand": "Ruffwear", "product": "Front Range Harness"}], "store_named": true, "store_position": 2,
  "cited": ["https://www.example.com/best-no-pull-harness"]}
 ```
-- `engine`: `claude-web` for your own searches; `chatgpt`, `perplexity`, `google-ai-mode` for answers the
+- `engine`: `claude-web` for your own searches; `google`, `chatgpt`, `claude` for answers the
   owner pastes back.
 - `store_named`: the brand or one of its products is named (the field keeps this name in every mode).
   `store_position`: its place in the order (1 = first), null when not named.

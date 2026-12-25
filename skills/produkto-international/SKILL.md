@@ -128,8 +128,8 @@ translation published in bulk is a quality risk: say so plainly.
 
 ### 9. What each market actually sees
 Follow `references/market-check.md`. For each market, write 4 to 8 buyer questions in its language, the
-way people there ask them, and a paste pack for ChatGPT, Perplexity, Google (AI Mode and normal results)
-and Copilot, used from that country or with the region set. The owner or a local contact pastes the
+way people there ask them, and a paste pack for Google, ChatGPT, and Claude, used from that country or
+with the region set. The owner or a local contact pastes the
 answers back. Record per answer: is the brand named, which of its versions is linked, whether the price
 and currency fit the market, and which local sites were cited. Add Search Console: per country, which
 version gets the impressions.
@@ -143,7 +143,7 @@ version showing" table; and for a new market, the setup plan. Templates are in t
 The owner pays DataForSEO per call, so follow the cost rules in `../produkto-agent/references/dataforseo.md` first (say the cost, wait for a
 yes, log every call). Use the helper `../produkto-agent/scripts/dfs.py`.
 - **Per market:** the same questions asked with each market's `location_code` and `language_code` in
-  ChatGPT, Gemini and Google's AI results, and the Google top 10 per market, to see which version of the
+  Google, ChatGPT, and Claude, and the Google top 10 per market, to see which version of the
   site each market is shown.
 
 ## What you hand back

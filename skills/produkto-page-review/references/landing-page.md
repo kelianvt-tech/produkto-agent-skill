@@ -22,8 +22,8 @@ and no percentages: the marks are there to show where the page loses people or m
 - robots.txt lets in Googlebot and Bingbot. Bing matters too: Copilot and several other assistants build
   on Bing's index.
 - robots.txt lets in the crawlers that fetch pages while an assistant writes an answer, if the owner
-  wants to show up there: PerplexityBot for Perplexity, OAI-SearchBot for ChatGPT's search, Claude-SearchBot
-  for Claude. The training crawlers (GPTBot, ClaudeBot) are a separate choice: blocking them only keeps the
+  wants to show up there: OAI-SearchBot for ChatGPT's search, Claude-SearchBot for Claude, and
+  PerplexityBot. The training crawlers (GPTBot, ClaudeBot) are a separate choice: blocking them only keeps the
   site out of future model training. Mention it and leave it to the owner.
 - A failure here is Fix now and goes at the top. Finish the review anyway, but say nothing else matters
   until it's fixed. If `produkto/<domain>/site-check.md` exists, reuse it.
@@ -68,8 +68,8 @@ Write `paste-pack.md` with these four questions, filled in with the brand's name
 3. Does <brand> offer <the risk remover the page promises: free trial, free returns, a guarantee>?
 4. <brand> or <main rival>: which should I choose?
 
-Ask the owner to paste each into ChatGPT (search on), Perplexity and Google, in a private window, and to
-paste the full answers back into `answers/chatgpt.md`, `answers/perplexity.md` and `answers/google.md`.
+Ask the owner to paste each into Google, ChatGPT, and Claude, in a private window, and to
+paste the full answers back into `answers/google.md`, `answers/chatgpt.md` and `answers/claude.md`.
 When they do, note per answer what is wrong or missing and which pages it cites. Each mistake traces back
 to a section: text that isn't on the page, a fact that differs between pages, or an outside page with old
 facts (that last kind goes to produkto-brand-facts). Answers vary between runs and people: report what was

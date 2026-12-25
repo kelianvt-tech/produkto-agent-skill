@@ -110,7 +110,7 @@ Follow `references/landing-page.md`. In short:
 3. Score nine sections twice, person and machine: opening line, call to action, visual, what it does for
    the buyer, social proof, alternatives, price, objections, and who's behind it. Each gets Pass, Partial,
    Fail, Missing or Not needed.
-4. Write `paste-pack.md` with four questions about the brand for ChatGPT, Perplexity and Google, in a
+4. Write `paste-pack.md` with four questions about the brand for Google, ChatGPT, and Claude, in a
    private window. Ask the owner to paste the answers back into `answers/<engine>.md`, then note what each
    gets wrong and which page it took it from.
 5. Check speed, markup, mobile and the links pointing at the page. Write the scorecard and about 12 fixes.

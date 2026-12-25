@@ -17,11 +17,11 @@ sections every month. Write the three opening lines last.
 
 ## Visits
 - AI-referred sessions: <n> (<share of all sessions>); last 3 months: <n>; a year ago: <n, or "not tracked then">
-- By source: ChatGPT <n> | Perplexity <n> | Gemini <n> | Copilot <n> | Claude <n> | other <n>
+- By source: Google <n> | ChatGPT <n> | Claude <n> | other <n>
 - Top landing pages: <page> | sessions <n> | outcomes <n> | outcome rate <x> (organic search: <y>)
 
 ## Visibility (none of these are clicks)
-- Google AI impressions: Search <n>, Discover <n>; pages with the most: <...>
+- Google generative AI impressions: Search <n>, Discover <n>; pages with the most: <...>
 - Bing AI citations: <n>; most-cited pages: <...>; top grounding queries: <...>
 - Repeat check of the buyer questions: named in <x> of <y> answers (last month <x> of <y>); questions that
   moved two checks running: <...>

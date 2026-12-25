@@ -45,7 +45,7 @@ Helpful:
 
 With no access to anything: everything works from public pages. Search in a private window, open each
 cited page, and write down position, wording, author and contacts by hand. Give the owner a paste pack so
-they can run the questions in ChatGPT, Perplexity and Google AI Mode in a private window and paste the
+they can run the questions in Google, ChatGPT, and Claude in a private window and paste the
 answers back.
 
 ## Ground rules
@@ -76,7 +76,7 @@ Make the folder `produkto/<domain>/lists/`.
    "is X worth it". Keep lists, comparisons, roundups and review articles.
    - Clean each address: drop tracking bits (`utm_...`, `#:~:text=` fragments), follow redirects, merge
      copies of the same page.
-   - Keep each AI app as its own source. Google AI Overviews and AI Mode count as two.
+   - Keep each AI app as its own source. Google, ChatGPT, and Claude each count separately.
    - Add a second set: Google's top 10 in a private window for the 3 to 5 main "best <category>" searches.
    - No `answers.jsonl`? Write 10 to 15 such questions (never naming the brand), search each as a buyer
      would, record the cited pages, and write `paste-pack.md` for the owner. Mark the targets provisional.
@@ -185,8 +185,8 @@ yes, log every call). Use the helper `../produkto-agent/scripts/dfs.py`.
 - **Find the targets faster:** the pages and sites AI cites most for each category phrase, from DataForSEO's
   mentions database (top mentioned pages and domains, per platform). Use them as candidates for step 1,
   then confirm each with a live run before you pitch.
-- **Live runs per app:** ask the money questions in ChatGPT, Gemini, Perplexity, Claude, AI Overviews and
-  AI Mode, 2 to 3 runs each, instead of the paste pack; add every cited page to `answers.jsonl`.
+- **Live runs per app:** ask the money questions in Google, ChatGPT, and Claude, 2 to 3 runs each,
+  instead of the paste pack; add every cited page to `answers.jsonl`.
 - **The Google tier:** the top 10 for each main "best <category>" search, by country.
 
 ## What you hand back

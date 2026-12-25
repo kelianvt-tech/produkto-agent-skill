@@ -1,7 +1,7 @@
-# Produkto agent: free Claude skills for AI visibility
+# Produkto: free Claude skills for AI visibility
 
-Buyers now ask ChatGPT, Perplexity and Google what to buy and who to trust. These skills run, once, the
-work the [Produkto](https://getprodukto.com) agent does for a brand every day: find out whether AI names
+Buyers now ask Google, ChatGPT, and Claude what to buy and who to trust. These skills run, once, the
+work [Produkto](https://getprodukto.com) does for a brand every day: find out whether AI names
 you or your competitors, and which pages it reads to decide, then draft the work that changes it.
 
 They work for any company: an online store, a consumer product brand, a B2B or software company. Where an
@@ -18,7 +18,7 @@ In [Claude Code](https://claude.com/claude-code):
 /plugin install produkto-agent@produkto
 ```
 
-Then ask: **run the Produkto agent for yourbrand.com**
+Then ask: **run Produkto's free Claude skills for yourbrand.com**
 
 From a terminal instead: `claude plugin marketplace add kelianvt-tech/produkto-agent-skill` then
 `claude plugin install produkto-agent@produkto`.
@@ -51,7 +51,7 @@ Ask for them by name ("run produkto-lists for yourbrand.com"), or let the plan s
 | `produkto-content-plan` | Decides what to write or fix next: page inventory, opportunities from Search Console, the sub-questions AI looks up, grouping searches into pages, your pages competing with each other, and one brief per page |
 | `produkto-writer` | Writes from a brief: guides, comparison and alternatives pages, product, service and landing pages, passages AI can quote, then a 40-point check and a paste-ready file for your CMS |
 | `produkto-page-review` | Improves pages you already have: before/after edits, landing page review, better titles for pages people see but don't click, internal links to add |
-| `produkto-shopping` | For brands that sell online: products shown with the right price in ChatGPT shopping, Google and Perplexity, product feeds, markup, filter and variant pages, images. Also structured data and images for any site |
+| `produkto-shopping` | For brands that sell online: products shown with the right price in Google, ChatGPT, and Claude shopping, product feeds, markup, filter and variant pages, images. Also structured data and images for any site |
 
 **The site and the results**
 
@@ -65,7 +65,7 @@ Ask for them by name ("run produkto-lists for yourbrand.com"), or let the plan s
 
 A folder `produkto/<your-domain>/` with `PLAN.md` (the ranked plan), `score.md` (how often you're named,
 who instead, the sites AI cites), `fixes/` (pitches, guides, page and crawler fixes), `paste-pack.md` (the
-same questions to paste into ChatGPT, Perplexity, Google and Copilot), and one subfolder per skill you run.
+same questions to paste into Google, ChatGPT, and Claude), and one subfolder per skill you run.
 
 ## Good to know
 
@@ -73,7 +73,7 @@ same questions to paste into ChatGPT, Perplexity, Google and Copilot), and one s
   and Google Analytics if you have them. Answers come from Claude with web search; use the paste pack to
   check the other assistants yourself.
 - **Faster with DataForSEO (optional).** With a [DataForSEO](https://dataforseo.com) account, the skills
-  can ask your questions in ChatGPT, Gemini, Perplexity, Claude and Google's AI results automatically, find
+  can ask your questions in Google, ChatGPT, Claude, etc. automatically, find
   the pages AI cites most, and add real search numbers. You pay DataForSEO per call: the skills say the
   cost first, wait for your yes, and log every call. Set `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` in
   your terminal.
@@ -87,8 +87,8 @@ same questions to paste into ChatGPT, Perplexity, Google and Copilot), and one s
 
 ## Doing this every week
 
-[Produkto](https://getprodukto.com) runs this continuously: your buyer questions asked in ChatGPT,
-Perplexity and Google every day, drafts published to your store when you approve them (with undo),
+[Produkto](https://getprodukto.com) runs this continuously: your buyer questions asked in Google,
+ChatGPT, and Claude every day, drafts published to your store when you approve them (with undo),
 pitches sent from your Gmail, and every change re-checked after it goes live.
 
 MIT licensed. Read every file before you install; it's all plain text and small Python scripts.

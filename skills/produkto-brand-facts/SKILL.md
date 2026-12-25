@@ -1,6 +1,6 @@
 ---
 name: produkto-brand-facts
-description: Checks what ChatGPT, Perplexity, Gemini, Copilot and Google's AI answers say about a brand when people ask about it by name (price, what it sells, who it's for, whether it's legit, being mixed up with another company), traces every wrong claim to the page it came from and drafts the fix there. Also writes a confirmed brand fact sheet, the profile to claim in ChatGPT's business listings, and a trust-signal review of the site. Use when someone says "ChatGPT has our price wrong", "AI thinks we're a different company", "what does AI say about us", "is our brand described right", "claim our business on ChatGPT", "Business Hub", "make a fact sheet", "do we look trustworthy" or "check our about page and policies".
+description: Checks what Google, ChatGPT, and Claude say about a brand when people ask about it by name (price, what it sells, who it's for, whether it's legit, being mixed up with another company), traces every wrong claim to the page it came from and drafts the fix there. Also writes a confirmed brand fact sheet, the profile to claim in ChatGPT's business listings, and a trust-signal review of the site. Use when someone says "ChatGPT has our price wrong", "AI thinks we're a different company", "what does AI say about us", "is our brand described right", "claim our business on ChatGPT", "Business Hub", "make a fact sheet", "do we look trustworthy" or "check our about page and policies".
 ---
 
 # Produkto brand facts
@@ -84,8 +84,8 @@ about, pricing or product pages, contact and policy pages yourself and say so.
    price. Tag each with the fact sheet lines it tests. These differ from produkto-agent's buyer questions,
    which never name the brand.
 
-3. **Collect the answers.** Write `paste-pack.md`: the questions, which apps to use (ChatGPT in a
-   Temporary Chat with search on, Perplexity, Gemini, Google with its AI Overview and AI Mode, Copilot),
+3. **Collect the answers.** Write `paste-pack.md`: the questions, which apps to use (Google, ChatGPT in a
+   Temporary Chat with search on, and Claude),
    how to keep runs clean (private window, logged out or memory off, the brand's main country), and how
    to paste each answer with its links into `answers/<app>-<date>.md`. Ask price, trust and comparison
    questions three times, the rest twice. Meanwhile run each question once yourself with web search and
@@ -151,8 +151,8 @@ about, pricing or product pages, contact and policy pages yourself and say so.
 The owner pays DataForSEO per call, so follow the cost rules in `../produkto-agent/references/dataforseo.md` first (say the cost, wait for a
 yes, log every call). Use the helper `../produkto-agent/scripts/dfs.py`.
 - **The brand questions in every app:** "what is <brand>", "<brand> price", "is <brand> legit",
-  "<brand> vs <competitor>", 2 to 3 runs each in ChatGPT, Gemini, Perplexity, Claude, AI Overviews and AI
-  Mode, instead of the owner pasting answers. Record each claim and the page it cites in the claim log.
+  "<brand> vs <competitor>", 2 to 3 runs each in Google, ChatGPT, and Claude, instead of the owner
+  pasting answers. Record each claim and the page it cites in the claim log.
 - **Where the brand already comes up:** the mentions database, searched for the brand's name, shows
   questions and pages where AI names it today.
 

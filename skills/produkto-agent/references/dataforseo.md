@@ -1,8 +1,8 @@
 # DataForSEO (optional, paid)
 
 DataForSEO sells API access to search results, AI answers and keyword data. Every skill works without it.
-With it, a skill can ask the same questions in ChatGPT, Gemini, Perplexity, Claude and Google's AI results
-automatically, many times, and get real search numbers, instead of the owner pasting answers by hand.
+With it, a skill can ask the same questions in Google, ChatGPT, Claude, etc. automatically, many times,
+and get real search numbers, instead of the owner pasting answers by hand.
 The person who runs the skill pays DataForSEO for each call, so the rules below come first.
 
 ## Connect

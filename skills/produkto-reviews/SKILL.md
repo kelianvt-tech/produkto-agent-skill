@@ -43,7 +43,7 @@ Helpful:
 
 With no access to anything: open each listing in a browser and copy the newest 50 reviews per site, for
 the brand and two rivals, with date, stars and text. Give the owner a paste pack to run the review
-questions in ChatGPT, Perplexity and Google AI Mode in a private window. Most sites let a business claim
+questions in Google, ChatGPT, and Claude in a private window. Most sites let a business claim
 its listing and answer reviews for free, and that covers everything this skill needs.
 
 ## Ground rules

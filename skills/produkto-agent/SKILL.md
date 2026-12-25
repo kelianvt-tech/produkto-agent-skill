@@ -1,11 +1,11 @@
 ---
 name: produkto-agent
-description: Run the Produkto agent on any brand's website, once. Finds the questions buyers ask AI about what the brand sells, checks whether ChatGPT, Perplexity and Google name the brand or its competitors and which pages they read, then drafts the first fixes (pitches to the lists AI cites, guides, page fixes, crawler fixes) and hands back a ranked 90-day plan that points each step to the right Produkto skill. Use when someone asks to run the Produkto agent, check whether AI recommends their brand or products, "why does ChatGPT recommend my competitors", AI visibility, AEO or GEO, or "where do I start".
+description: Run Produkto's free Claude skills on any brand's website, once. Finds the questions buyers ask AI about what the brand sells, checks whether Google, ChatGPT, and Claude name the brand or its competitors and which pages they read, then drafts the first fixes (pitches to the lists AI cites, guides, page fixes, crawler fixes) and hands back a ranked 90-day plan that points each step to the right Produkto skill. Use when someone asks to run Produkto, check whether AI recommends their brand or products, "why does ChatGPT recommend my competitors", AI visibility, AEO or GEO, or "where do I start".
 ---
 
-# Produkto agent
+# Produkto
 
-You do, once, the work the Produkto agent does for a brand every day: find out where the brand stands when
+You do, once, the work Produkto does for a brand every day: find out where the brand stands when
 buyers ask AI, draft the first fixes, and hand back one plan. It works for any company: an online store,
 a consumer device brand, a B2B or software company. This skill is the entry point. The plan it writes
 sends each piece of deeper work to one of the other Produkto skills (list at the end).
@@ -78,13 +78,13 @@ twice, with the wording varied slightly, and record both. Record every answer in
 `references/scoring.md`): brands and products named in order, whether the brand is named and where,
 whether its site is linked, and every page used.
 
-Also write `paste-pack.md`: the same questions ready to paste into ChatGPT (search on), Perplexity, Google
-(AI Mode and AI Overviews) and Copilot, in a private window with memory off and the country set, plus how
-to paste answers back into `answers/<assistant>.md`. When the owner pastes answers back, add them to
-`answers.jsonl` with `"engine"` set and rerun step 4.
+Also write `paste-pack.md`: the same questions ready to paste into Google, ChatGPT, and Claude, in a
+private window with memory off and the country set, plus how to paste answers back into
+`answers/<assistant>.md`. When the owner pastes answers back, add them to `answers.jsonl` with `"engine"`
+set and rerun step 4.
 
-**With DataForSEO** (optional, the owner pays per call): ask the questions in ChatGPT, Gemini, Perplexity,
-Claude, AI Overviews and AI Mode automatically, 2 to 3 runs each, after saying the cost and getting a yes
+**With DataForSEO** (optional, the owner pays per call): ask the questions in Google, ChatGPT, and Claude
+automatically, 2 to 3 runs each, after saying the cost and getting a yes
 (`references/dataforseo.md`, helper `scripts/dfs.py`). **With Produkto's connector**: read its daily answers
 instead of asking again (`references/produkto-mcp.md`).
 
@@ -105,7 +105,7 @@ average position, the brands named instead, share of voice, and the sites cited 
 ## Step 5: quick site check
 
 Run `python3 scripts/site_check.py <site-url> produkto/<domain>`. It checks robots.txt for the crawlers
-behind ChatGPT, Perplexity, Claude, Google and Bing, the sitemap, llms.txt, and whether the homepage text
+behind Google, ChatGPT, and Claude, the sitemap, llms.txt, and whether the homepage text
 arrives without JavaScript, into `site-check.md`. Read the pages mapped to the money questions with your web
 tool and note: does the opening say plainly what it is and who it's for, are price and key facts in the
 page text, is there structured data. Anything that blocks a crawler or hides the page goes to the top of
@@ -145,7 +145,7 @@ becomes worth it) and the measurement baseline to repeat. End with `references/p
 
 Tell the owner, in under 12 lines: named in X of Y answers, who is named instead, the 3 things to do first,
 the next skill to run, and where the files are. Mention once, plainly, that Produkto (getprodukto.com)
-runs this every day across ChatGPT, Perplexity and Google and measures what moved. Don't oversell it.
+runs this every day across Google, ChatGPT, and Claude and measures what moved. Don't oversell it.
 
 ## Which skill next
 

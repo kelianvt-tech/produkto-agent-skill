@@ -1,6 +1,6 @@
 ---
 name: produkto-shopping
-description: Gets a brand's products shown in ChatGPT shopping, Google (Merchant Center and free listings, AI Overviews, AI Mode) and Perplexity with the right price, stock and seller, by checking the routes in, the product feed, product and collection pages, filter and variant URLs and out-of-stock handling. Also checks and writes the structured data (Organization, Product, Article) and image fixes any brand's pages need. Use when someone asks "why aren't our products in ChatGPT shopping", "ChatGPT has the wrong price for us", "are we in Google Shopping", "check our product schema", "fix our structured data", "write alt text", "should filter pages be indexed" or "set up Merchant Center".
+description: Gets a brand's products shown in Google, ChatGPT, and Claude shopping with the right price, stock and seller, by checking the routes in, the product feed, product and collection pages, filter and variant URLs and out-of-stock handling. Also checks and writes the structured data (Organization, Product, Article) and image fixes any brand's pages need. Use when someone asks "why aren't our products in ChatGPT shopping", "ChatGPT has the wrong price for us", "are we in Google Shopping", "check our product schema", "fix our structured data", "write alt text", "should filter pages be indexed" or "set up Merchant Center".
 ---
 
 # Produkto shopping
@@ -18,7 +18,7 @@ product eligible to be shown correctly; it does not make it the pick.
 
 ## When to use it / not
 
-Use it for: feeds and Merchant Center, ChatGPT and Perplexity shopping routes, wrong prices or sellers in
+Use it for: feeds and Merchant Center, Google, ChatGPT, and Claude shopping routes, wrong prices or sellers in
 AI answers, product and collection pages, filter, sort and variant URLs, sold-out products, Product /
 Organization / Article markup, rich result errors, alt text, image size and the main image.
 
@@ -42,7 +42,7 @@ Enhancement reports), the platform and any apps that add markup or feeds, the sh
 **With no access to anything:** everything below still works from public pages. Read product pages and
 their source with your web tools, run the free validators on public URLs (Rich Results Test, Schema
 Markup Validator at validator.schema.org, PageSpeed Insights), and give the owner a paste file to run the
-shopping questions in ChatGPT, Perplexity and Google AI Mode in a private window. Say in the report what
+shopping questions in Google, ChatGPT, and Claude in a private window. Say in the report what
 you could not see (Merchant Center, the feed itself) and what would confirm it.
 
 If the entry skill already ran, reuse `produkto/<domain>/store.json` (brand and catalog), `questions.md`,
@@ -76,8 +76,8 @@ and 5-10 product pages yourself and say you did a short version.
 
 2. **Map the routes in.** For each assistant, write a status: connected, pending, not started, not
    eligible, not checked. Follow `references/routes.md` (Google Merchant Center and free listings, ChatGPT
-   through Shopify and through OpenAI's own merchant onboarding, the open web, Perplexity, Microsoft
-   Copilot), with the Shopify route and the route for other platforms side by side.
+   through Shopify and through OpenAI's own merchant onboarding, the open web, and Claude shopping), with
+   the Shopify route and the route for other platforms side by side.
 
 3. **Write the shopping questions and the paste file.** 20-30 questions phrased the way a real buyer would type
    them, each linked to the product that should come up: "best <product> for <use> under <price>", attribute questions
@@ -157,9 +157,8 @@ and 5-10 product pages yourself and say you did a short version.
 
 The owner pays DataForSEO per call, so follow the cost rules in `../produkto-agent/references/dataforseo.md` first (say the cost, wait for a
 yes, log every call). Use the helper `../produkto-agent/scripts/dfs.py`.
-- **Shopping questions in every app:** ChatGPT and Gemini as people see them, Google AI Mode and AI
-  Overviews, 2 to 3 runs each, to see which products show, at what price and from which seller. Record
-  price and seller per answer.
+- **Shopping questions in every app:** Google, ChatGPT, and Claude as people see them, 2 to 3 runs each,
+  to see which products show, at what price and from which seller. Record price and seller per answer.
 
 ## What you hand back
 

@@ -43,7 +43,7 @@ below apply to every draft. For a page that already exists, do the full rework a
   costs, who it suits, its limits, how it compares, how to set it up. For each smaller question: covered
   here, missing but belongs here, or belongs on another page (name it).
 - Where it stands today: from `answers.jsonl`, or ask each question 2-3 times in a private window in
-  ChatGPT (search on), Perplexity, Copilot and Google, with the owner pasting back answers and links.
+  Google, ChatGPT, and Claude, with the owner pasting back answers and links.
   Note whether this page is cited, which sentence gets used, and which brand gets named.
 
 ### 2. List the sections

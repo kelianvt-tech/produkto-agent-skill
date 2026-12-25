@@ -16,7 +16,7 @@ For a reader who wants to get something done.
 8. Closing line: the next step, often the brand's own page for it.
 
 ## Buying guide (helping someone choose)
-The shape the Produkto agent uses for stores, and it works for any brand helping a buyer choose:
+The shape Produkto uses for stores, and it works for any brand helping a buyer choose:
 - **Title:** the buyer's question, or a plain "How to choose ..." line.
 - **Dek (1-2 sentences):** answers the title and names the 1-2 options from the brand that best fit.
 - **At a glance:** 3-4 short rows (Who it's for / What to look for / Start with).

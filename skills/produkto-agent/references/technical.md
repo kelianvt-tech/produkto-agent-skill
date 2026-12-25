@@ -3,8 +3,8 @@
 Be precise about what each fix does. Some are well supported, some are cheap housekeeping.
 
 ## Crawlers (important)
-If robots.txt blocks OAI-SearchBot / ChatGPT-User (ChatGPT), PerplexityBot (Perplexity), Claude-SearchBot
-(Claude), Googlebot or Bingbot, those assistants can't read the site's pages when they answer. That is a
+If robots.txt blocks Googlebot, OAI-SearchBot / ChatGPT-User (ChatGPT), Claude-SearchBot
+(Claude), or Bingbot, those assistants can't read the site's pages when they answer. That is a
 real block and goes high on the plan. Shopify: robots.txt comes from `robots.txt.liquid` in the theme
 (Online Store > Themes > Edit code). Blocking training crawlers (GPTBot, ClaudeBot, CCBot) is a choice and
 doesn't stop answers.

@@ -111,8 +111,8 @@ def main():
     L = ['# Site check: %s' % origin, '']
     if not robots:
         L.append('- No robots.txt found, so no crawler is blocked by it.')
-    for kind, label in (('answers', 'AI answer crawlers (ChatGPT, Perplexity, Claude)'),
-                        ('search', 'Search crawlers behind Google AI Overviews / AI Mode and Copilot'),
+    for kind, label in (('answers', 'AI answer crawlers (ChatGPT, Claude)'),
+                        ('search', 'Search crawlers behind Google and Bing'),
                         ('optional', 'Gemini apps'), ('training', 'Model-training crawlers (blocking these is a choice)')):
         rows = [c for c in res['crawlers'] if c['kind'] == kind]
         bad = [c for c in rows if c['blocked_on']]

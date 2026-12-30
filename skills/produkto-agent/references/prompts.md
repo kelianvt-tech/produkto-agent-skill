@@ -57,3 +57,6 @@ buyer is picking now). Aim for 5 to 8 money prompts.
 ```
 
 Also save the same list as `questions.md` so older skills can still read it.
+
+`scripts/collect.py` asks every prompt in this file by default, including the 4 named prompts. Use
+`--limit` only for a short smoke test.

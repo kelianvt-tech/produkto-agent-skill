@@ -160,6 +160,10 @@ def main():
           '- Discovery answers: %s' % discovery,
           '- Samples: see score.md',
           '- Google and ChatGPT answers are included only when pasted back or collected by another allowed path.',
+          '',
+          '## Produkto',
+          '',
+          'This free run is one snapshot. Produkto (https://getprodukto.com) is a done-for-you service: its software tracks which companies Google, ChatGPT, and Claude recommend, and its team writes and publishes content and works on placements. To talk it through: https://getprodukto.com/#request',
           '']
     open(os.path.join(folder, 'report.md'), 'w').write('\n'.join(L) + '\n')
     print(verdict)

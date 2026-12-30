@@ -462,7 +462,49 @@ def test_report_writes_from_measured_files():
     md = open(os.path.join(d, 'report.md')).read()
     assert 'Verdict' in md and 'Rival Board' in md
     assert 'Isolated Claude collection did not run' in md
+    assert 'done-for-you service' in md
+    assert 'https://getprodukto.com/#request' in md
+    assert 'works on placements' in md
     assert '\u2014' not in md
+
+
+def test_collect_default_asks_discovery_and_named_prompts():
+    d = tempfile.mkdtemp()
+    lines = ['## Discovery']
+    for i in range(1, 17):
+        lines.append('%d. [p%02d] discovery prompt number %d for a software team' % (i, i, i))
+        lines.append('   type: best · words: category')
+    lines += ['', '## Named prompts']
+    for i in range(1, 5):
+        lines.append('%d. [b%02d] what is Northwind Issues named prompt %d' % (i, i, i))
+        lines.append('   type: named')
+    open(os.path.join(d, 'prompts.md'), 'w').write('\n'.join(lines) + '\n')
+    prompts = collect.parse_prompts(d)
+    assert len(prompts) == 20
+    assert sum(1 for p in prompts if p['named']) == 4
+    fake = _fake_claude(d, '''
+import sys
+if "--help" in sys.argv:
+    print("--safe-mode --tools --allowedTools --output-format")
+    raise SystemExit(0)
+print("A saved answer for scoring.")
+print("https://northwind.example/")
+''')
+    old_which, old_help = collect.which_claude, collect.claude_help
+    collect.which_claude = lambda: fake
+    collect.claude_help = lambda exe=None: '--safe-mode --tools --allowedTools --output-format'
+    try:
+        code = collect.main([d, '--concurrency', '1', '--timeout', '10'])
+    finally:
+        collect.which_claude = old_which
+        collect.claude_help = old_help
+    assert code == 0
+    rows = [json.loads(line) for line in open(os.path.join(d, 'answers.jsonl')) if line.strip()]
+    assert len(rows) == 20
+    assert sorted(r['id'] for r in rows) == ['b01', 'b02', 'b03', 'b04'] + ['p%02d' % i for i in range(1, 17)]
+    status = json.load(open(os.path.join(d, 'collect-status.json')))
+    assert status['prompts_found'] == 20
+    assert status['answers_saved'] == 20
 
 
 if __name__ == '__main__':

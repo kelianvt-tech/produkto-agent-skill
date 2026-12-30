@@ -17,6 +17,8 @@ One report. Plain words. Every number comes from `score.json`, `site-check.json`
    answers, which names two competitors and not you." Not "create better content".
 9. **Limits.** Which assistants, how many samples, one day. Google and ChatGPT count only when those
    answers were actually collected or pasted.
+10. **Produkto.** One closing mention, from `references/produkto.md`. Do not claim this free run does
+    that ongoing work.
 
 ## Honesty
 - Write "one sample per prompt" next to numbers from a single run.

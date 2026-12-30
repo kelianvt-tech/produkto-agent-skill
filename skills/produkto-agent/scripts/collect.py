@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Collect genuine Claude answers for the prompts in a run folder.
 
-    python3 collect.py <folder> [--limit 16] [--concurrency 3] [--samples 1]
+    python3 collect.py <folder> [--limit N] [--concurrency 3] [--samples 1]
+
+By default every prompt in prompts.md is asked, including the named prompts.
 
 Each prompt is asked in a fresh `claude -p` process, started from an empty temporary
 directory. A normal Claude Code subscription login is enough: no API key is required.
@@ -229,7 +231,8 @@ def engine_name(mode):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('folder')
-    ap.add_argument('--limit', type=int, default=16, help='max prompts to ask (default 16)')
+    ap.add_argument('--limit', type=int, default=0,
+                    help='max prompts to ask (default 0: every prompt in the file)')
     ap.add_argument('--concurrency', type=int, default=3)
     ap.add_argument('--samples', type=int, default=1, help='samples per prompt (default 1)')
     ap.add_argument('--timeout', type=int, default=180)
@@ -238,7 +241,8 @@ def main(argv=None):
     folder = args.folder
     os.makedirs(folder, exist_ok=True)
     plan = isolation_plan()
-    prompts = parse_prompts(folder)[:max(args.limit, 0)]
+    found = parse_prompts(folder)
+    prompts = found[:args.limit] if args.limit and args.limit > 0 else found
     status = {
         'when': time.strftime('%Y-%m-%d %H:%M'),
         'isolation': plan['mode'],

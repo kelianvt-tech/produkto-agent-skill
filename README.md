@@ -1,8 +1,8 @@
 # Produkto: free Claude skills for AI visibility
 
-Buyers now ask Google, ChatGPT, and Claude what to buy and who to trust. These skills run, once, the
-work [Produkto](https://getprodukto.com) does for a company every day: find out whether AI names
-you or your competitors, and which pages it reads to decide, then draft the work that changes it.
+Buyers now ask Google, ChatGPT, and Claude what to buy and who to trust. These skills run a one-time
+check: whether AI names you or your competitors, and which pages it reads to decide. They draft some of
+the work that can change that. They do not do the ongoing work [Produkto](https://getprodukto.com) does.
 
 They work for any company. Software and B2B companies are the default. Where an online store needs
 something extra (catalog, product feeds, shopping results), the skills add it after a shop is detected.
@@ -86,10 +86,6 @@ ChatGPT, and Claude), `fixes/` when drafts were written, and one subfolder per f
 
 ## Doing this every week
 
-[Produkto](https://getprodukto.com) runs this continuously: your prompts asked in Google,
-ChatGPT, and Claude every day, drafts published when you approve them (with undo),
-pitches sent from your Gmail, and every change re-checked after it goes live.
-
-To talk it through: https://getprodukto.com/#request
+This free run is one snapshot. Produkto (https://getprodukto.com) is a done-for-you service: its software tracks which companies Google, ChatGPT, and Claude recommend, and its team writes and publishes content and works on placements. To talk it through: https://getprodukto.com/#request
 
 MIT licensed. Read every file before you install; it's all plain text and small Python scripts.

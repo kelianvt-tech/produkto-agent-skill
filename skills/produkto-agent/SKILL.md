@@ -77,8 +77,8 @@ say so in the report.
 
 Run `python3 scripts/collect.py produkto/<domain>`. It asks each prompt in a fresh `claude -p` session
 from an empty temporary directory, with web search, and saves each reply word for word under
-`answers/claude/` and in `answers.jsonl`. Defaults: 16 prompts, concurrency 3, 1 sample. Raise samples
-only if the owner asks.
+`answers/claude/` and in `answers.jsonl`. A normal Claude Code login is enough. No API key is required.
+Defaults: 16 prompts, concurrency 3, 1 sample. Raise samples only if the owner asks.
 
 If isolated sessions cannot run, the script says so in `collect-status.json` and writes no answers. Do
 **not** fill the gap by answering the prompts yourself. Write `paste-pack.md` and ask the owner to paste

@@ -70,8 +70,8 @@ ChatGPT, and Claude), `fixes/` when drafts were written, and one subfolder per f
 ## Good to know
 
 - No paid tools needed. The skills use your public pages, and Google Search Console, Bing Webmaster Tools
-  and Google Analytics if you have them. Claude answers come from isolated `claude -p` sessions when that
-  is possible. Use the paste pack to check Google and ChatGPT yourself.
+  and Google Analytics if you have them. Claude answers come from isolated `claude -p` sessions using a
+  normal Claude Code login. No API key is required. Use the paste pack to check Google and ChatGPT yourself.
 - **Faster with DataForSEO (optional).** With a [DataForSEO](https://dataforseo.com) account, the skills
   can ask your prompts in Google, ChatGPT, and Claude automatically, find the pages AI cites most, and add
   real search numbers. You pay DataForSEO per call: the skills say the cost first, wait for your yes, and

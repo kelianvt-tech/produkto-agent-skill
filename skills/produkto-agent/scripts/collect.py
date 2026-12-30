@@ -4,9 +4,11 @@
     python3 collect.py <folder> [--limit 16] [--concurrency 3] [--samples 1]
 
 Each prompt is asked in a fresh `claude -p` process, started from an empty temporary
-directory, with web search allowed and with local CLAUDE.md, memory, plugins and
-project files kept out when the CLI can do that. Replies are saved word for word.
-This script never writes an answer itself. If isolated sessions cannot run, it
+directory. A normal Claude Code subscription login is enough: no API key is required.
+Isolation uses `--safe-mode` when the CLI has it, which keeps login while leaving out
+CLAUDE.md, memory, plugins and MCP servers. `--bare` is used only when an API key is
+set, because bare mode does not read a subscription login. Replies are saved word for
+word. This script never writes an answer itself. If isolated sessions cannot run, it
 records that and exits without filling answers.jsonl with simulated text.
 Standard library only.
 """
@@ -30,6 +32,12 @@ ASK = (
 )
 
 URL_RE = re.compile(r'https?://[^\s)\]>\"\'<]+')
+NESTED_ENV = (
+    'CLAUDECODE',
+    'CLAUDE_CODE_ENTRYPOINT',
+    'CLAUDE_CODE_SESSION_ID',
+    'CLAUDE_CODE_PARENT_SESSION_ID',
+)
 
 
 def which_claude():
@@ -42,54 +50,88 @@ def which_claude():
     return None
 
 
-def claude_help():
-    exe = which_claude()
+def claude_help(exe=None):
+    exe = exe or which_claude()
     if not exe:
         return ''
     try:
-        p = subprocess.run([exe, '--help'], capture_output=True, text=True, timeout=20)
+        p = subprocess.run([exe, '--help'], capture_output=True, text=True, timeout=20,
+                           stdin=subprocess.DEVNULL)
         return (p.stdout or '') + (p.stderr or '')
     except (OSError, subprocess.TimeoutExpired):
         return ''
 
 
-def isolation_plan():
-    """Decide how isolated a claude -p run can be on this machine."""
-    exe = which_claude()
-    help_text = claude_help()
-    has_bare = '--bare' in help_text
-    has_api = bool(os.environ.get('ANTHROPIC_API_KEY'))
+def has_flag(help_text, flag):
+    return flag in (help_text or '')
+
+
+def isolation_plan(help_text=None, exe=None):
+    """Decide how isolated a claude -p run can be on this machine.
+
+    Prefer --safe-mode for a logged-in Claude Code install. --bare skips more
+    local context, but it never reads a subscription login, so it is only used
+    when ANTHROPIC_API_KEY is set and --safe-mode is missing.
+    """
+    exe = exe or which_claude()
+    help_text = claude_help(exe) if help_text is None else help_text
     if not exe:
         return {
             'ok': False,
             'mode': 'unavailable',
             'reason': 'The claude command is not on PATH, so isolated Claude sessions cannot run here.',
             'cmd_prefix': None,
+            'flags': [],
         }
-    if has_bare and has_api:
-        return {
-            'ok': True,
-            'mode': 'bare',
-            'reason': 'Using claude --bare -p from an empty temporary directory, with web search allowed.',
-            'cmd_prefix': [exe, '--bare', '-p'],
-        }
-    if has_bare and not has_api:
-        return {
-            'ok': False,
-            'mode': 'needs-api-key',
-            'reason': ('claude --bare is available, but ANTHROPIC_API_KEY is not set. '
-                       'Bare mode needs that key. Isolated collection did not run. '
-                       'Do not answer the prompts in the auditing session.'),
-            'cmd_prefix': None,
-        }
+    flags = []
+    if has_flag(help_text, '--safe-mode'):
+        flags.append('--safe-mode')
+        mode = 'safe-mode'
+        reason = ('Using claude --safe-mode -p from an empty temporary directory. '
+                  'A normal Claude Code login is enough. CLAUDE.md, memory, plugins and MCP servers stay out.')
+    elif has_flag(help_text, '--bare') and os.environ.get('ANTHROPIC_API_KEY'):
+        flags.append('--bare')
+        mode = 'bare'
+        reason = 'Using claude --bare -p from an empty temporary directory, with web search allowed.'
+    else:
+        mode = 'temp-dir'
+        reason = ('This Claude CLI has no --safe-mode. Sessions start from an empty temporary directory, '
+                  'with MCP servers and slash commands turned off when those flags exist. '
+                  'User-level instructions may still load. Label the answers as possibly contaminated.')
+    for flag in ('--strict-mcp-config', '--disable-slash-commands', '--no-session-persistence'):
+        if has_flag(help_text, flag):
+            flags.append(flag)
     return {
         'ok': True,
-        'mode': 'temp-dir',
-        'reason': ('claude --bare is not available. Sessions start from an empty temporary directory, '
-                   'but user-level Claude instructions or memory may still load. Label the answers '
-                   'as possibly contaminated.'),
-        'cmd_prefix': [exe, '-p'],
+        'mode': mode,
+        'reason': reason,
+        'cmd_prefix': [exe] + flags + ['-p'],
+        'flags': flags,
+        'help': help_text,
     }
+
+
+def child_env():
+    env = os.environ.copy()
+    env['CLAUDE_CODE_DISABLE_AUTO_MEMORY'] = '1'
+    env.pop('CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD', None)
+    for key in NESTED_ENV:
+        env.pop(key, None)
+    return env
+
+
+def build_cmd(plan, prompt):
+    help_text = plan.get('help') or ''
+    cmd = list(plan['cmd_prefix']) + [ASK % prompt]
+    if has_flag(help_text, '--tools'):
+        cmd += ['--tools', 'WebSearch,WebFetch']
+    if has_flag(help_text, '--allowedTools') or has_flag(help_text, '--allowed-tools'):
+        cmd += ['--allowedTools', 'WebSearch,WebFetch']
+    if has_flag(help_text, '--permission-prompts'):
+        cmd += ['--permission-prompts', 'none']
+    if has_flag(help_text, '--output-format'):
+        cmd += ['--output-format', 'text']
+    return cmd
 
 
 def parse_prompts(folder):
@@ -140,25 +182,30 @@ def extract_urls(text):
     return out
 
 
+def combined_output(stdout, stderr):
+    parts = [p.strip() for p in (stdout or '', stderr or '') if p and p.strip()]
+    return '\n'.join(parts)
+
+
 def ask_one(prompt, plan, timeout=180):
     work = tempfile.mkdtemp(prefix='produkto-ask-')
-    env = os.environ.copy()
-    env['CLAUDE_CODE_DISABLE_AUTO_MEMORY'] = '1'
-    env.pop('CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD', None)
-    cmd = list(plan['cmd_prefix']) + [
-        ASK % prompt,
-        '--allowedTools', 'WebSearch,WebFetch',
-        '--output-format', 'text',
-    ]
+    cmd = build_cmd(plan, prompt)
     try:
-        p = subprocess.run(cmd, cwd=work, env=env, capture_output=True, text=True, timeout=timeout)
-        text = p.stdout if p.returncode == 0 else ''
-        err = (p.stderr or '')[-800:]
+        p = subprocess.run(
+            cmd, cwd=work, env=child_env(), stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, timeout=timeout)
+        out = p.stdout or ''
+        err = p.stderr or ''
+        text = out if p.returncode == 0 and out.strip() else ''
+        error = None
+        if p.returncode != 0 or not out.strip():
+            error = combined_output(out, err)[-1200:] or 'claude exited %s' % p.returncode
         return {
-            'ok': p.returncode == 0 and bool(text.strip()),
+            'ok': p.returncode == 0 and bool(out.strip()),
             'text': text,
-            'error': None if p.returncode == 0 else (err or 'claude exited %s' % p.returncode),
+            'error': error,
             'returncode': p.returncode,
+            'cmd': cmd,
         }
     except subprocess.TimeoutExpired:
         return {'ok': False, 'text': '', 'error': 'timed out after %ss' % timeout, 'returncode': None}
@@ -171,6 +218,12 @@ def ask_one(prompt, plan, timeout=180):
 def write_status(folder, status):
     with open(os.path.join(folder, 'collect-status.json'), 'w') as f:
         json.dump(status, f, indent=1, ensure_ascii=False)
+
+
+def engine_name(mode):
+    if mode in ('safe-mode', 'bare'):
+        return 'claude-isolated'
+    return 'claude-isolated-partial'
 
 
 def main(argv=None):
@@ -190,6 +243,7 @@ def main(argv=None):
         'when': time.strftime('%Y-%m-%d %H:%M'),
         'isolation': plan['mode'],
         'reason': plan['reason'],
+        'flags': plan.get('flags') or [],
         'prompts_found': len(parse_prompts(folder)),
         'prompts_asked': 0,
         'answers_saved': 0,
@@ -240,7 +294,7 @@ def main(argv=None):
                     'id': prompt['id'],
                     'question': prompt['prompt'],
                     'prompt': prompt['prompt'],
-                    'engine': 'claude-isolated' if plan['mode'] == 'bare' else 'claude-isolated-partial',
+                    'engine': engine_name(plan['mode']),
                     'sample': sample,
                     'named_prompt': bool(prompt['named']),
                     'text': result['text'],
@@ -270,6 +324,8 @@ def main(argv=None):
     print('Saved %d of %d answers under %s' % (status['answers_saved'], len(jobs), answers_dir))
     if status['failed']:
         print('Failed: %d. See collect-status.json. Do not fill those gaps with simulated answers.' % len(status['failed']))
+        for item in status['failed'][:5]:
+            print('  %s: %s' % (item['id'], item['error']))
     print('Wrote', jsonl)
     return 0 if status['answers_saved'] else 4
 

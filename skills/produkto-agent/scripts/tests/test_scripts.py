@@ -177,18 +177,24 @@ def test_score_strips_urls_before_matching_names():
     assert hit is True
 
 
+DOC_PROMPTS = '''## Discovery
+1. [p01] best issue tracker for a 20 person software team
+   type: best · words: category · MONEY
+2. [p02] how do we stop losing bugs in Slack
+   type: problem · words: buyer
+
+## Named prompts
+1. [b01] what is Northwind Issues
+   type: named
+'''
+
+
 def test_collect_parses_prompts_and_refuses_to_simulate(monkeypatch=None):
     d = tempfile.mkdtemp()
-    open(os.path.join(d, 'prompts.md'), 'w').write(
-        '## Discovery\n'
-        '1. [p01] best issue tracker for a small software team\n'
-        '   type: best\n'
-        '2. [p02] alternatives to Rival Board\n'
-        '## Named prompts\n'
-        '1. [b01] what is Northwind Issues\n'
-    )
+    open(os.path.join(d, 'prompts.md'), 'w').write(DOC_PROMPTS)
     prompts = collect.parse_prompts(d)
     assert [p['id'] for p in prompts] == ['p01', 'p02', 'b01']
+    assert prompts[0]['prompt'] == 'best issue tracker for a 20 person software team'
     assert prompts[2]['named'] is True
     old = collect.which_claude
     collect.which_claude = lambda: None
@@ -201,6 +207,140 @@ def test_collect_parses_prompts_and_refuses_to_simulate(monkeypatch=None):
     assert status['simulated'] is False
     assert status['answers_saved'] == 0
     assert not os.path.exists(os.path.join(d, 'answers.jsonl'))
+
+
+def test_isolation_plan_works_without_api_key_when_safe_mode_exists():
+    old_key = os.environ.pop('ANTHROPIC_API_KEY', None)
+    try:
+        plan = collect.isolation_plan(
+            help_text='--bare --safe-mode --strict-mcp-config --disable-slash-commands '
+                      '--no-session-persistence --tools --allowedTools --permission-prompts --output-format',
+            exe='/usr/bin/claude')
+    finally:
+        if old_key is not None:
+            os.environ['ANTHROPIC_API_KEY'] = old_key
+    assert plan['ok'] is True
+    assert plan['mode'] == 'safe-mode'
+    assert '--safe-mode' in plan['flags']
+    assert '--bare' not in plan['flags']
+    cmd = collect.build_cmd(plan, 'best issue tracker for a small software team')
+    assert '--tools' in cmd and 'WebSearch,WebFetch' in cmd
+    assert '--allowedTools' in cmd
+    assert cmd[cmd.index('-p') + 1].startswith('best issue tracker')
+
+
+def test_isolation_plan_does_not_require_bare_or_api_key():
+    old_key = os.environ.pop('ANTHROPIC_API_KEY', None)
+    try:
+        plan = collect.isolation_plan(help_text='--bare -p --print', exe='/usr/bin/claude')
+    finally:
+        if old_key is not None:
+            os.environ['ANTHROPIC_API_KEY'] = old_key
+    assert plan['ok'] is True
+    assert plan['mode'] == 'temp-dir'
+    assert '--bare' not in (plan['cmd_prefix'] or [])
+
+
+def _fake_claude(tmpdir, body):
+    path = os.path.join(tmpdir, 'claude')
+    with open(path, 'w') as f:
+        f.write('#!/usr/bin/env python3\n' + body)
+    os.chmod(path, 0o755)
+    return path
+
+
+def test_collect_closes_stdin_strips_nested_env_and_captures_stdout_errors():
+    d = tempfile.mkdtemp()
+    log = os.path.join(d, 'claude-log.json')
+    fake = _fake_claude(d, '''
+import json, os, sys
+if "--help" in sys.argv:
+    print("--safe-mode --strict-mcp-config --disable-slash-commands --no-session-persistence --tools --allowedTools --permission-prompts --output-format")
+    raise SystemExit(0)
+stdin = sys.stdin.read()
+json.dump({
+    "argv": sys.argv[1:],
+    "stdin": stdin,
+    "cwd": os.getcwd(),
+    "claudecode": os.environ.get("CLAUDECODE"),
+    "entrypoint": os.environ.get("CLAUDE_CODE_ENTRYPOINT"),
+    "cwd_files": os.listdir("."),
+}, open(%r, "w"))
+if "FAILPLEASE" in " ".join(sys.argv):
+    print("Not logged in · Please run /login")
+    raise SystemExit(1)
+print("Northwind Issues is a common pick for a small software team.")
+print("https://northwind.example/pricing")
+''' % log)
+    open(os.path.join(d, 'prompts.md'), 'w').write(DOC_PROMPTS)
+    old_which, old_help = collect.which_claude, collect.claude_help
+    collect.which_claude = lambda: fake
+    collect.claude_help = lambda exe=None: (
+        '--safe-mode --strict-mcp-config --disable-slash-commands --no-session-persistence '
+        '--tools --allowedTools --permission-prompts --output-format')
+    os.environ['CLAUDECODE'] = '1'
+    os.environ['CLAUDE_CODE_ENTRYPOINT'] = 'cli'
+    try:
+        code = collect.main([d, '--limit', '1', '--concurrency', '1', '--timeout', '10'])
+    finally:
+        collect.which_claude = old_which
+        collect.claude_help = old_help
+        os.environ.pop('CLAUDECODE', None)
+        os.environ.pop('CLAUDE_CODE_ENTRYPOINT', None)
+    assert code == 0
+    rec = json.load(open(log))
+    assert rec['stdin'] == ''
+    assert rec['claudecode'] is None
+    assert rec['entrypoint'] is None
+    assert rec['cwd_files'] == []
+    assert '--safe-mode' in rec['argv']
+    assert '--tools' in rec['argv'] and 'WebSearch,WebFetch' in rec['argv']
+    rows = [json.loads(line) for line in open(os.path.join(d, 'answers.jsonl')) if line.strip()]
+    assert rows[0]['engine'] == 'claude-isolated'
+    assert 'Northwind Issues' in rows[0]['text']
+    assert rows[0]['cited'] == ['https://northwind.example/pricing']
+
+    # stdout errors are kept
+    plan = collect.isolation_plan(
+        help_text='--safe-mode --tools --allowedTools --output-format', exe=fake)
+    bad = collect.ask_one('FAILPLEASE', plan, timeout=10)
+    assert bad['ok'] is False
+    assert 'Not logged in' in (bad['error'] or '')
+
+
+def test_collect_rows_flow_into_scoring():
+    d = tempfile.mkdtemp()
+    fake = _fake_claude(d, '''
+import sys
+if "--help" in sys.argv:
+    print("--safe-mode --tools --allowedTools --output-format")
+    raise SystemExit(0)
+print("For a small team, Rival Board and Northwind Issues are common picks.")
+print("https://northwind.example/pricing")
+print("https://lists.example/best")
+''')
+    open(os.path.join(d, 'prompts.md'), 'w').write(DOC_PROMPTS)
+    json.dump({
+        'origin': 'https://northwind.example', 'name': 'Northwind Issues',
+        'aliases': ['Northwind'], 'competitors': {'Rival Board': 'rival.example'},
+    }, open(os.path.join(d, 'company.json'), 'w'))
+    old_which, old_help = collect.which_claude, collect.claude_help
+    collect.which_claude = lambda: fake
+    collect.claude_help = lambda exe=None: '--safe-mode --tools --allowedTools --output-format'
+    try:
+        code = collect.main([d, '--limit', '2', '--concurrency', '1', '--timeout', '10'])
+    finally:
+        collect.which_claude = old_which
+        collect.claude_help = old_help
+    assert code == 0
+    subprocess.run([sys.executable, os.path.join(SCRIPTS, 'score.py'), d], check=True, capture_output=True)
+    out = json.load(open(os.path.join(d, 'score.json')))
+    assert out['discovery_answers'] == 2
+    assert out['named_prompt_answers'] == 0
+    assert out['mentioned']['count'] == 2
+    assert out['own_site_cited']['count'] == 2
+    names = [c[0] for c in out['competitors']]
+    assert 'Rival Board' in names
 
 
 class FixtureSite(http.server.BaseHTTPRequestHandler):

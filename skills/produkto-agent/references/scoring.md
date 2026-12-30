@@ -28,8 +28,9 @@ Named prompts (those that contain the company name) are scored apart and stay ou
  "recommended": ["Rival Board", "Northwind Issues"],
  "company_named": true, "own_site_cited": true}
 ```
-- `engine`: `claude-isolated` for a bare isolated session; `claude-isolated-partial` when only the empty
-  folder was possible; `google`, `chatgpt`, `claude` for answers the owner pastes back.
+- `engine`: `claude-isolated` for an isolated `claude -p` session (`--safe-mode` with a normal login, or
+  `--bare` when an API key is set); `claude-isolated-partial` when only the empty folder was possible;
+  `google`, `chatgpt`, `claude` for answers the owner pastes back.
 - `company_named` / `company_position`: new names. Older files may use `store_named` / `store_position`.
   The scorer reads both.
 - `wrong` (optional): a wrong fact, quoted word for word, with the page it came from.

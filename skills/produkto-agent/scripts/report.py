@@ -64,7 +64,8 @@ def main():
         L.append('- %s' % (status.get('reason') or ''))
         L.append('- Answers saved: %s. Simulated answers: %s.' % (
             status.get('answers_saved'), 'yes' if status.get('simulated') else 'no'))
-        if status.get('isolation') in ('unavailable', 'needs-api-key'):
+        if status.get('isolation') in ('unavailable', 'needs-api-key') or (
+                status.get('answers_saved') == 0 and status.get('failed')):
             L.append('- Isolated Claude collection did not run. Use the paste pack for Google, ChatGPT, and Claude.')
     else:
         L.append('- No collect-status.json. Say which assistants were used and whether answers were pasted by hand.')

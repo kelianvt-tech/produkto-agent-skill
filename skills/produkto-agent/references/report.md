@@ -7,6 +7,7 @@ or a saved answer.
 1. **Verdict.** One line with the most important true counts, for example "Mentioned in 3 of 14
    discovery answers. Rival Board was named in 11."
 2. **Top fixes.** One table: action, evidence, targeted prompts, and whether a draft exists.
+   Do not turn an unverified page shortlist into "Edit this page".
 3. **Scoreboard.** Mentioned, recommended, own site cited, each with its denominator. Named prompts apart.
 4. **Why the company lost.** A short breakdown by reason, then the concrete gaps from `diagnosis.md`.
 5. **Competitors.** Who was named instead, with counts. Recommendation share when labels exist. Do not

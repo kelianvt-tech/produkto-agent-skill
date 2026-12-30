@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Fetch cited pages and candidate company pages, and save readable extracts.
+"""Fetch cited pages and shortlisted company pages, and save readable extracts.
 
     python3 pages.py <folder> [--limit 20]
 
-Reads answers.jsonl, diagnosis.json and company.json. Writes pages/*.md with the
-page title and enough body text to check names, prices and claims. Standard library only.
+Reads answers.jsonl first. If diagnosis.json exists, also fetches the sitemap
+shortlist. Writes pages/*.md with the page title and enough body text to check
+names, prices and claims. Run this after diagnose.py. Standard library only.
 """
 import json
 import os
@@ -36,6 +37,10 @@ def main():
     try:
         diagnosis = json.load(open(os.path.join(folder, 'diagnosis.json')))
         for d in diagnosis.get('diagnoses') or []:
+            for item in d.get('page_shortlist') or []:
+                own = item.get('url')
+                if own and own not in urls:
+                    urls.append(own)
             own = (d.get('own_page') or {}).get('url')
             if own and own not in urls:
                 urls.append(own)

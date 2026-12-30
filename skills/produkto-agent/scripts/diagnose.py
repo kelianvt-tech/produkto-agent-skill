@@ -5,10 +5,10 @@
 
 Reads company.json, answers.jsonl and score.json. For lost discovery prompts it
 classifies cited pages, checks a bounded set of those pages for competitor and
-company names, matches an existing company page from the crawled pages and the
-full sitemap, and writes diagnosis.json plus diagnosis.md. Matches are candidates
-for the session to verify. It does not invent a gap when a page could not be read.
-Standard library only.
+company names, shortlists company pages from the crawled pages and the full
+sitemap, and writes diagnosis.json plus diagnosis.md. The session picks the page.
+Unverified shortlist rows are not a confirmed match. It does not invent a gap
+when a page could not be read. Standard library only.
 """
 import argparse
 import json
@@ -32,7 +32,8 @@ THREAD_HOSTS = ('reddit.com', 'news.ycombinator.com', 'stackoverflow.com', 'stac
 VIDEO_HOSTS = ('youtube.com', 'youtu.be', 'vimeo.com')
 REVIEW_HOSTS = ('g2.com', 'capterra.com', 'trustradius.com', 'gartner.com', 'getapp.com',
                 'softwareadvice.com', 'producthunt.com')
-PAGE_TEXT = 12000
+PAGE_TEXT = 40000
+SHORTLIST = 8
 
 
 def stem(tok):
@@ -147,38 +148,36 @@ def read_page_full(url):
     return page
 
 
-def match_own_page(prompt, pages, fetch_missing=True):
+def shortlist_pages(prompt, pages, limit=SHORTLIST):
     ranked = []
     for p in pages or []:
-        total, url_hit, title_hit = score_page(prompt, p)
-        ranked.append((total, url_hit, title_hit, p))
-    ranked.sort(key=lambda x: (-x[0], -x[1], -x[2]))
-    if not ranked or ranked[0][0] < 4:
+        path = urllib.parse.urlsplit(p.get('url') or '').path
+        url_hit = len(set(tokens(prompt)) & set(tokens(path)))
+        title_hit = len(set(tokens(prompt)) & set(tokens('%s %s' % (p.get('title') or '', p.get('h1') or ''))))
+        score = url_hit * 3 + title_hit * 2
+        if score <= 0 and url_hit <= 0:
+            continue
+        ranked.append((score, url_hit, title_hit, p))
+    ranked.sort(key=lambda x: (-x[0], -x[1], -x[2], x[3].get('url') or ''))
+    out = []
+    for score, url_hit, title_hit, p in ranked[:limit]:
+        out.append({
+            'url': p.get('url'),
+            'title': p.get('title') or '',
+            'kind': p.get('kind') or kind_of(p.get('url') or ''),
+            'score': score,
+            'url_hits': url_hit,
+            'verified': False,
+        })
+    return out
+
+
+def match_own_page(prompt, pages, fetch_missing=True):
+    """Return a shortlist only. The session picks the page. Kept for older callers."""
+    short = shortlist_pages(prompt, pages)
+    if not short:
         return None
-    best = ranked[0][3]
-    if fetch_missing and not (best.get('text') or best.get('title')):
-        fetched = read_page_full(best['url'])
-        if fetched.get('read'):
-            best = dict(best)
-            best.update({k: fetched.get(k) for k in ('url', 'title', 'h1', 'text', 'kind')})
-            total, url_hit, title_hit = score_page(prompt, best)
-            if total < 4:
-                return None
-        else:
-            return {'url': best.get('url'), 'title': best.get('title'), 'kind': best.get('kind'),
-                    'score': ranked[0][0], 'action': 'improve', 'verified': False,
-                    'note': fetched.get('note') or 'Candidate from the sitemap; page was not read.'}
-    runner = ranked[1][0] if len(ranked) > 1 else 0
-    return {
-        'url': best.get('url'),
-        'title': best.get('title'),
-        'kind': best.get('kind'),
-        'score': ranked[0][0],
-        'runner_up': runner,
-        'action': 'improve',
-        'verified': False,
-        'note': 'Candidate match. Open the page and confirm it answers this prompt before drafting.',
-    }
+    return short[0]
 
 
 def names_on(page_text, names):
@@ -186,12 +185,14 @@ def names_on(page_text, names):
     return hit
 
 
-def gap_for(prompt, own_page, cited_notes, company):
+def gap_for(prompt, own_page, cited_notes, company, shortlist=None):
     bits = []
-    if own_page:
-        bits.append('Candidate existing page: %s. Verify it answers this prompt, then improve it rather than writing a second page.' % own_page['url'])
+    if own_page and own_page.get('verified'):
+        bits.append('Existing page confirmed by the session: %s. Improve that page rather than writing a second one.' % own_page['url'])
+    elif shortlist:
+        bits.append('Shortlist only. Pick the company page from the sitemap shortlist after opening it. Do not treat an unverified URL as the page to edit.')
     else:
-        bits.append('No existing company page clearly covers this prompt.')
+        bits.append('No company page was shortlisted for this prompt. Check the sitemap list before writing a new page.')
     missing = [c for c in cited_notes if c.get('competitors_named') and not c.get('company_named')]
     if missing:
         bits.append('Cited pages that name competitors and not %s: %s.' % (
@@ -262,7 +263,8 @@ def main(argv=None):
     pages = page_pool(profile)
     for scored, row in lost:
         prompt = prompt_text(row) or (scored or {}).get('prompt') or ''
-        own_page = match_own_page(prompt, pages)
+        shortlist = shortlist_pages(prompt, pages)
+        own_page = None
         notes = []
         for u in row.get('cited') or []:
             if u in fetched:
@@ -278,8 +280,9 @@ def main(argv=None):
             'recommended': (scored or {}).get('recommended'),
             'competitors_in_answer': (scored or {}).get('competitors_mentioned') or [],
             'own_page': own_page,
+            'page_shortlist': shortlist,
             'cited': notes,
-            'gap': gap_for(prompt, own_page, notes, company or 'the company'),
+            'gap': gap_for(prompt, own_page, notes, company or 'the company', shortlist),
         })
 
     mention_gap = [f for f in fetched.values()
@@ -301,7 +304,8 @@ def main(argv=None):
          'Lost discovery prompts checked: %d. Cited pages read: %d. Unread: %d.' % (
              out['lost_prompts'], out['pages_read'], out['pages_unread']),
          'Scope is bounded: at most %d lost prompts and %d cited pages.' % (args.prompts, args.fetch),
-         'Page matches are candidates. Open each matched page and confirm it answers the prompt.',
+         'The script shortlists company pages from the sitemap. Pick the page yourself after opening it.',
+         'Search the full saved page text before claiming a name, price or fact is absent.',
          '']
     if mention_gap:
         L += ['## Pages that name competitors and not the company', '']
@@ -313,10 +317,18 @@ def main(argv=None):
     for d in diagnoses:
         L.append('### %s' % (d['prompt'] or d['id'] or 'prompt'))
         L.append(d['gap'])
-        if d['own_page']:
-            L.append('Candidate page: %s (%s). Verify before drafting.' % (
-                d['own_page']['url'], d['own_page'].get('title') or 'untitled'))
+        if d.get('page_shortlist'):
+            L.append('Sitemap shortlist:')
+            for item in d['page_shortlist']:
+                L.append('- %s' % item['url'])
         L.append('')
+
+    L += ['## Sitemap URLs', '',
+          'Use this list, not only the shortlist, when picking a page for a lost prompt.', '']
+    for u in (profile.get('sitemap_urls') or [])[:400]:
+        L.append('- %s' % u)
+    if len(profile.get('sitemap_urls') or []) > 400:
+        L.append('- ... %d more URLs in company.json sitemap_urls' % (len(profile['sitemap_urls']) - 400))
     if not diagnoses:
         L.append('No lost discovery prompts were available to diagnose.')
     open(os.path.join(folder, 'diagnosis.md'), 'w').write('\n'.join(L) + '\n')

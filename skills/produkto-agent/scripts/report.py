@@ -108,10 +108,10 @@ def main():
             fixes.append((p, 'site-check.md', 'all', draft_for(p, drafts)))
     for d in (diagnosis.get('diagnoses') or [])[:6]:
         own = d.get('own_page') or {}
-        if own.get('url'):
+        if own.get('url') and own.get('verified'):
             action = 'Edit %s' % own['url']
         else:
-            action = 'Write a page for: %s' % (d.get('prompt') or d.get('id'))
+            action = 'Pick the company page for: %s' % (d.get('prompt') or d.get('id'))
         fixes.append((action, d.get('gap') or 'diagnosis.md', d.get('id') or '',
                       draft_for(action, drafts, [d.get('prompt') or '', own.get('url') or ''])))
     for g in (diagnosis.get('mention_gap') or [])[:4]:

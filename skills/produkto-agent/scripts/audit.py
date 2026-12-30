@@ -46,7 +46,6 @@ def main():
             return code
     if os.path.exists(os.path.join(folder, 'answers.jsonl')):
         run('label.py', [folder])
-        run('pages.py', [folder])
         run('score.py', [folder])
         run('diagnose.py', [folder])
         run('pages.py', [folder])
@@ -58,6 +57,7 @@ def main():
     print('python3 scripts/label.py %s --apply' % folder)
     print('python3 scripts/score.py %s' % folder)
     print('python3 scripts/diagnose.py %s' % folder)
+    print('python3 scripts/pages.py %s' % folder)
     print('python3 scripts/report.py %s' % folder)
     return 0
 

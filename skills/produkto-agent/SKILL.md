@@ -117,13 +117,14 @@ Then:
 
 ## Step 5: competitor diagnosis
 
-Run `python3 scripts/pages.py produkto/<domain>` and `python3 scripts/diagnose.py produkto/<domain>`.
+Run `python3 scripts/diagnose.py produkto/<domain>`, then `python3 scripts/pages.py produkto/<domain>`.
 Follow `references/diagnosis.md`. Read the competitor and third-party pages AI cites on lost prompts,
-compare them with the company's own pages, and write the concrete gap. Matching uses the full sitemap,
-not only the crawled subset. Open each candidate company page and confirm it answers the prompt before
-treating it as the page to edit. Find lists, review sites, Reddit or forum threads and YouTube videos
-that name competitors but not the company. Keep the scope bounded. A label such as "not mentioned" is
-not enough.
+compare them with the company's own pages, and write the concrete gap. The script shortlists company
+pages from the full sitemap. Pick the page yourself from that shortlist and the sitemap list. Do not
+let an unverified shortlist row drive a fix. Search the full saved page text in `pages/` before
+claiming a name, price or fact is absent. Find lists, review sites, Reddit or forum threads and
+YouTube videos that name competitors but not the company. Keep the scope bounded. A label such as
+"not mentioned" is not enough.
 
 Run helper scripts as plain commands, for example `python3 scripts/collect.py produkto/<domain>`.
 Do not prefix them with a variable assignment.

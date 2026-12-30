@@ -26,5 +26,6 @@ Run this on every draft before you finish:
 - No invented statistics, customers, quotes or results.
 - The first two sentences answer the prompt, on page drafts.
 - A comparison says where the competitor is the better fit.
-- An existing page was improved when diagnosis found one.
+- An existing page was improved when the session confirmed one after opening it.
+- Any claim that a name, price or fact is absent was checked against the full saved page text.
 - Nothing is published, posted or sent.

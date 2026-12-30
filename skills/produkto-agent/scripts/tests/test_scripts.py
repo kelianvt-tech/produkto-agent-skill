@@ -501,11 +501,10 @@ def test_diagnose_finds_mention_gap_and_existing_page():
     assert out['lost_prompts'] == 1
     assert out['pages_read'] >= 1
     gap = out['diagnoses'][0]
-    assert gap['own_page'] and gap['own_page']['action'] == 'improve'
-    assert gap['own_page']['verified'] is False
-    assert 'issue-tracker-software-team' in gap['own_page']['url']
-    assert 'about' not in gap['own_page']['url']
-    assert 'Candidate existing page' in gap['gap']
+    assert gap['own_page'] is None
+    urls = [item['url'] for item in gap['page_shortlist']]
+    assert any('issue-tracker-software-team' in u for u in urls)
+    assert 'Shortlist only' in gap['gap']
     extract = ''
     pages_dir = os.path.join(d, 'pages')
     for name in os.listdir(pages_dir):
@@ -513,7 +512,8 @@ def test_diagnose_finds_mention_gap_and_existing_page():
     assert 'More detail.' in extract
     md = open(os.path.join(d, 'diagnosis.md')).read()
     assert 'why the company loses' in md
-    assert 'candidates' in md
+    assert 'shortlists' in md
+    assert 'full saved page text' in md
     assert '\u2014' not in md
 
 
@@ -534,7 +534,8 @@ def test_report_writes_from_measured_files():
               open(os.path.join(d, 'site-check.json'), 'w'))
     json.dump({'diagnoses': [{'id': 'p01', 'prompt': 'best issue tracker',
                               'mentioned': False, 'recommended': False,
-                              'own_page': {'url': 'https://northwind.example/compare/best-issue-trackers'},
+                              'own_page': {'url': 'https://northwind.example/compare/best-issue-trackers',
+                                           'verified': True},
                               'gap': 'Cited lists name Rival Board and not Northwind Issues.'}]},
               open(os.path.join(d, 'diagnosis.json'), 'w'))
     json.dump({'isolation': 'needs-api-key', 'reason': 'no key', 'answers_saved': 0, 'simulated': False},
@@ -570,11 +571,49 @@ def test_match_own_page_uses_sitemap_and_skips_generic_about():
             'https://northwind.example/compare/issue-tracker-software-team',
         ],
     })
-    match = diagnose.match_own_page('best issue tracker for a software team', pages, fetch_missing=False)
-    assert match and 'issue-tracker-software-team' in match['url']
-    assert match['verified'] is False
-    none = diagnose.match_own_page('payroll tax filing for agencies', pages, fetch_missing=False)
-    assert none is None
+    short = diagnose.shortlist_pages('best issue tracker for a software team', pages)
+    assert short and any('issue-tracker-software-team' in item['url'] for item in short)
+    assert all(item['verified'] is False for item in short)
+    none = diagnose.shortlist_pages('payroll tax filing for agencies', pages)
+    assert none == []
+
+
+def test_shortlist_keeps_sitemap_url_when_crawled_page_has_more_body_text():
+    pages = diagnose.page_pool({
+        'pages': [{'url': 'https://northwind.example/compare/best-crm-for-software-teams',
+                   'title': 'Best CRM for software teams',
+                   'text': 'software teams issue tracker compare agencies ' * 40}],
+        'sitemap_urls': [
+            'https://northwind.example/compare/best-crm-for-software-teams',
+            'https://northwind.example/compare/best-issue-tracker-software',
+        ],
+    })
+    short = diagnose.shortlist_pages('best issue tracker for a software team', pages)
+    urls = [item['url'] for item in short]
+    assert any('best-issue-tracker-software' in u for u in urls)
+
+
+def test_report_does_not_edit_an_unverified_page():
+    d = tempfile.mkdtemp()
+    json.dump({'origin': 'https://northwind.example', 'name': 'Northwind Issues'},
+              open(os.path.join(d, 'company.json'), 'w'))
+    json.dump({'discovery_answers': 1, 'mentioned': {'count': 0, 'of': 1},
+               'own_site_cited': {'count': 0, 'of': 1},
+               'competitors': [['Rival Board', 1]],
+               'by_answer': [{'id': 'p01', 'prompt': 'best issue tracker', 'mentioned': False,
+                              'recommended': False, 'own_site_cited': False, 'named_prompt': False}]},
+              open(os.path.join(d, 'score.json'), 'w'))
+    json.dump({'diagnoses': [{'id': 'p01', 'prompt': 'best issue tracker',
+                              'mentioned': False, 'recommended': False,
+                              'own_page': {'url': 'https://northwind.example/about', 'verified': False},
+                              'page_shortlist': [{'url': 'https://northwind.example/about'}],
+                              'gap': 'Shortlist only.'}]},
+              open(os.path.join(d, 'diagnosis.json'), 'w'))
+    open(os.path.join(d, 'answers.jsonl'), 'w').write('')
+    subprocess.run([sys.executable, os.path.join(SCRIPTS, 'report.py'), d], check=True, capture_output=True)
+    md = open(os.path.join(d, 'report.md')).read()
+    assert 'Edit https://northwind.example/about' not in md
+    assert 'Pick the company page for: best issue tracker' in md
 
 
 def test_score_recommended_counts_as_mentioned_and_hides_zero_share():

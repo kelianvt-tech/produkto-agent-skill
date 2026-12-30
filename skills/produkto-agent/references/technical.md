@@ -9,8 +9,9 @@ real block and goes high on the plan. Shopify: robots.txt comes from `robots.txt
 (Online Store > Themes > Edit code). Blocking training crawlers (GPTBot, ClaudeBot, CCBot) is a choice and
 doesn't stop answers.
 
-Bot protection can't be tested from outside. If the site's domain runs through its own Cloudflare
-account, tell the owner to check Security > Events for blocked AI crawlers.
+A crawler user-agent fetch from this skill is a hint, not proof. Real crawlers are often recognised by
+network address. If the site's domain runs through its own Cloudflare account, tell the owner to check
+Security > Events for blocked AI crawlers.
 
 ## Indexing and text
 - A noindex on the homepage or key pages keeps them out of search, and out of the AI answers built on it.
@@ -33,13 +34,13 @@ Pages that show reviews give AI something to quote. If a key page has no reviews
 asking every recent customer (produkto-reviews). Never suggest fake reviews.
 
 ## llms.txt
-A plain text file at /llms.txt describing the brand and linking its main pages. It's cheap to add, but
+A plain text file at /llms.txt describing the company and linking its main pages. It's cheap to add, but
 there is no public proof that AI assistants use it to choose what to recommend: present it as low-cost housekeeping,
 low on the plan. If missing, write a draft:
 ```
-# <Brand name>
+# <Company name>
 
-> <one or two sentences: what the brand sells, for whom, what makes it different, in its own words>
+> <one or two sentences: what the company sells, for whom, what makes it different, in its own words>
 
 ## Products or services
 - [<Product or service>](<url>): <one line from the page>

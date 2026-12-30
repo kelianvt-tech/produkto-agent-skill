@@ -66,7 +66,7 @@ owner a paste pack for the AI apps. Say in the report that no fact was confirmed
 ## Steps
 
 Make the folder `produkto/<domain>/brand-facts/`. If `produkto/<domain>/` already has files from
-produkto-agent, read `store.json` (brand, country, currency), `answers.jsonl` (the brands grouped with
+produkto-agent, read `company.json` (older runs: `store.json`; company, country, currency), `answers.jsonl` (the companies grouped with
 this one and the pages cited) and `site-check.md` before starting. If they don't exist, read the homepage,
 about, pricing or product pages, contact and policy pages yourself and say so.
 
@@ -115,7 +115,7 @@ about, pricing or product pages, contact and policy pages yourself and say so.
    founding year and prices across the brand's own site and every profile it has. The list of places is
    in `references/fact-sheet.md`. Money facts that differ are `Do now`; description and category are
    `Do next`. Where a much bigger company shares the name, pair the name with the category wherever the
-   brand introduces itself ("Acme dog harnesses") rather than fighting for the bare word.
+   company introduces itself ("Acme issue tracking") rather than fighting for the bare word.
 
 7. **Pick a fix route per claim, from what the brand controls outward.** Own pages: update in place,
    redirect retired price and plan pages to the current one, replace or remove old PDFs, keep a short

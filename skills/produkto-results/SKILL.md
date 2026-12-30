@@ -36,7 +36,7 @@ paste pack, and start the change log. Write the setup steps for the owner to do,
 traffic figure was measured.
 
 If produkto-agent already ran, `produkto/<domain>/` holds `questions.md`, `answers.jsonl`, `score.md` and
-`store.json`: the first check is your baseline. If it didn't, run a short version of its question step
+`company.json` (older runs: `store.json`): the first check is your baseline. If it didn't, run a short version of its prompt step
 first and say so.
 
 ## Ground rules

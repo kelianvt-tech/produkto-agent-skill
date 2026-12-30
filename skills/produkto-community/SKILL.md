@@ -36,8 +36,8 @@ Required:
 - Roughly how many hours a week that person can give.
 
 Helpful:
-- The entry skill's files in `produkto/<domain>/`: `questions.md` (buyer questions), `answers.jsonl`
-  (cited pages per answer) and `store.json` (what the brand sells). Reuse them; don't redo the work.
+- The entry skill's files in `produkto/<domain>/`: `questions.md` or `prompts.md`, `answers.jsonl`
+  (cited pages per answer) and `company.json` (older runs: `store.json`). Reuse them; don't redo the work.
 - The poster's existing accounts on each platform: username, rough age, activity, any past warnings.
 - A Google Search Console export of queries, and GA4 referral visits from reddit.com, quora.com and
   linkedin.com.

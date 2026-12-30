@@ -36,7 +36,7 @@ def request(path, body=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method='POST' if data else 'GET', headers={
         'Authorization': _auth(), 'Content-Type': 'application/json',
-        'User-Agent': 'ProduktoAgentSkill/2.0 (+https://getprodukto.com/free-skill)'})
+        'User-Agent': 'ProduktoSkill/2.1 (+https://getprodukto.com/free-skill)'})
     try:
         with urllib.request.urlopen(req, timeout=180) as r:
             return json.loads(r.read().decode('utf-8', 'replace'))

@@ -111,6 +111,6 @@ couldn't fail a draft against it, the brief is too vague. Fill every section; wr
 ```
 
 **If the brand sells products online:** for a product or category page brief, list the products by
-name and address from `store.json`, the variant facts that differ (sizes, colours), stock and delivery
+name and address from `company.json` or `store.json`, the variant facts that differ (sizes, colours), stock and delivery
 wording as the store states it, and send product data or feed gaps to produkto-shopping rather than
 writing them into the copy.

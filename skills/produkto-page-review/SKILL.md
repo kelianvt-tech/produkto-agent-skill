@@ -85,7 +85,7 @@ says how you know: **observed** (you looked yourself), **from a tool** (Search C
 
 ### 0. Set up
 1. Make `produkto/<domain>/page-review/` in the current directory.
-2. If the entry skill ran, read `produkto/<domain>/store.json`, `questions.md`, `answers.jsonl` and
+2. If the entry skill ran, read `produkto/<domain>/company.json` (older runs: `store.json`), `questions.md`, `answers.jsonl` and
    `site-check.md`. They tell you the brand's facts, its buyer questions, which pages AI cites, and any
    crawler blocks. If they're missing, read the homepage and about page yourself and say so in the output.
 3. Ask which job(s) the owner wants if it isn't clear. A single page address usually means A (or B if it's

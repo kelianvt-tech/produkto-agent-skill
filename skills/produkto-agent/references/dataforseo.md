@@ -1,7 +1,7 @@
 # DataForSEO (optional, paid)
 
 DataForSEO sells API access to search results, AI answers and keyword data. Every skill works without it.
-With it, a skill can ask the same questions in Google, ChatGPT, Claude, etc. automatically, many times,
+With it, a skill can ask the same prompts in Google, ChatGPT, and Claude automatically, many times,
 and get real search numbers, instead of the owner pasting answers by hand.
 The person who runs the skill pays DataForSEO for each call, so the rules below come first.
 
@@ -28,16 +28,17 @@ The person who runs the skill pays DataForSEO for each call, so the rules below 
 
 ## Which endpoint for which job (all under `https://api.dataforseo.com`)
 
-**Ask AI the buyer questions** (produkto-agent step 3, produkto-results repeat checks, produkto-brand-facts,
+**Ask AI the prompts** (produkto-agent step 3, produkto-results repeat checks, produkto-brand-facts,
 produkto-shopping, produkto-international). Write each answer to `answers.jsonl` with `engine` set.
 | Assistant | Endpoint | Main fields |
 |---|---|---|
 | ChatGPT, as people see it | `/v3/ai_optimization/chat_gpt/llm_scraper/live/advanced` | `keyword` (the question), `location_code` (2840 = US), `language_code`, `force_web_search: true` |
 | Gemini, as people see it | `/v3/ai_optimization/gemini/llm_scraper/live/advanced` | `keyword`, `location_code`, `language_code` |
-| Perplexity | `/v3/ai_optimization/perplexity/llm_responses/live` | `user_prompt`, `model_name` (list: `.../perplexity/llm_responses/models`), `web_search_country_iso_code` |
 | Claude | `/v3/ai_optimization/claude/llm_responses/live` | `user_prompt`, `model_name`, `web_search: true`, `web_search_country_iso_code` |
-| Google AI Overviews | `/v3/serp/google/organic/live/advanced` | `keyword`, `location_code`, `language_code`, `load_async_ai_overview: true` (costs a little extra); read the `ai_overview` item and its references |
+| Google | `/v3/serp/google/organic/live/advanced` | `keyword`, `location_code`, `language_code`, `load_async_ai_overview: true` (costs a little extra); read the `ai_overview` item and its references |
 | Google AI Mode | `/v3/serp/google/ai_mode/live/advanced` | `keyword`, `location_code`, `language_code` |
+
+The default report names Google, ChatGPT, and Claude. Other DataForSEO endpoints exist; use them only if the owner asks, and keep the real endpoint path.
 The "as people see it" endpoints read what the consumer app shows. The "responses" endpoints put the
 question to the model directly, and those replies don't always match the app: name the endpoint you used
 in the report.

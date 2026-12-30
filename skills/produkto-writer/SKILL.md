@@ -37,8 +37,8 @@ Not for:
 
 **Helpful**
 - A brief from produkto-content-plan (look in `produkto/<domain>/` for a `content-plan/` folder).
-- `produkto/<domain>/store.json`, `questions.md` and `answers.jsonl` from produkto-agent: the brand,
-  the buyer questions, who AI names today and which pages it cites.
+- `produkto/<domain>/company.json` (older runs: `store.json`), `questions.md` or `prompts.md`, and
+  `answers.jsonl` from produkto-agent: the company, the prompts, who AI names today and which pages it cites.
 - For a refresh: the live address, and the page's searches from Google Search Console (Performance,
   filtered to that page, last 3 months).
 - Photos or screenshots of the product or service, real customer quotes with permission, and the CMS

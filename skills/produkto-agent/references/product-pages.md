@@ -63,4 +63,4 @@ New: ...
 ## What changed and why
 - <change>: <reason, from the page or the questions>
 ```
-Never rewrite a page for a question the store already wins.
+Never rewrite a page for a prompt the company already wins. Use this file only when a shop was detected.

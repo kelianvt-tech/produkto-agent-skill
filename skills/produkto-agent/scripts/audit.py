@@ -45,13 +45,20 @@ def main():
         if script == 'collect.py' and code not in (0, 3, 4):
             return code
     if os.path.exists(os.path.join(folder, 'answers.jsonl')):
+        run('label.py', [folder])
+        run('pages.py', [folder])
         run('score.py', [folder])
         run('diagnose.py', [folder])
+        run('pages.py', [folder])
     run('site_check.py', [site, folder])
     if os.path.exists(os.path.join(folder, 'score.json')):
         run('report.py', [folder])
     print('Audit files are in', folder)
-    print('If answers were collected, read them and fill recommended lists, then rerun score.py, diagnose.py and report.py.')
+    print('If answers were collected, fill recommended lines in labels.md, then run:')
+    print('python3 scripts/label.py %s --apply' % folder)
+    print('python3 scripts/score.py %s' % folder)
+    print('python3 scripts/diagnose.py %s' % folder)
+    print('python3 scripts/report.py %s' % folder)
     return 0
 
 

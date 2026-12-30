@@ -69,9 +69,10 @@ Ask for them by name ("run produkto-lists for yourcompany.com"), or use them aft
 
 ## What you get
 
-A folder `produkto/<your-domain>/` with `report.md` (the verdict, scoreboard, competitors, wrong facts and
-ranked fixes), `score.md`, `site-check.md`, `paste-pack.md` (the same prompts to paste into Google,
-ChatGPT, and Claude), `fixes/` when drafts were written, and one subfolder per follow-up skill you run.
+A folder `produkto/<your-domain>/` with `report.md` (a one-line verdict, top fixes, scoreboard, why the
+company lost, competitors, wrong facts, site problems and method), `score.md`, `diagnosis.md`,
+`site-check.md`, `paste-pack.md` (the same prompts to paste into Google, ChatGPT, and Claude), `fixes/`
+when drafts were written, and one subfolder per follow-up skill you run.
 
 ## Good to know
 

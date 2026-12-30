@@ -5,9 +5,10 @@
 
 Reads company.json, answers.jsonl and score.json. For lost discovery prompts it
 classifies cited pages, checks a bounded set of those pages for competitor and
-company names, matches an existing company page when one already covers the
-prompt, and writes diagnosis.json plus diagnosis.md. It does not invent a gap
-when a page could not be read. Standard library only.
+company names, matches an existing company page from the crawled pages and the
+full sitemap, and writes diagnosis.json plus diagnosis.md. Matches are candidates
+for the session to verify. It does not invent a gap when a page could not be read.
+Standard library only.
 """
 import argparse
 import json
@@ -17,12 +18,13 @@ import sys
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from company import get, host_of, load_company, text as html_text  # noqa: E402
+from company import get, kind_of, load_company, sitemap_inventory, text as html_text  # noqa: E402
 from score import host, mentioned_in, names_of, competitor_map, load_rows, prompt_text, is_named_prompt  # noqa: E402
 
 STOP = {
     'a', 'an', 'the', 'for', 'to', 'of', 'and', 'or', 'in', 'on', 'with', 'vs', 'best',
-    'what', 'which', 'how', 'is', 'are', 'do', 'does', 'my', 'our', 'a',
+    'what', 'which', 'how', 'is', 'are', 'do', 'does', 'my', 'our', 'software', 'tool',
+    'tools', 'platform', 'company', 'companies',
 }
 LIST_HINT = re.compile(r'best|top[- ]?\d|alternatives?|compare|versus|/vs[-/]|review', re.I)
 THREAD_HOSTS = ('reddit.com', 'news.ycombinator.com', 'stackoverflow.com', 'stackexchange.com',
@@ -30,10 +32,20 @@ THREAD_HOSTS = ('reddit.com', 'news.ycombinator.com', 'stackoverflow.com', 'stac
 VIDEO_HOSTS = ('youtube.com', 'youtu.be', 'vimeo.com')
 REVIEW_HOSTS = ('g2.com', 'capterra.com', 'trustradius.com', 'gartner.com', 'getapp.com',
                 'softwareadvice.com', 'producthunt.com')
+PAGE_TEXT = 12000
+
+
+def stem(tok):
+    if tok.endswith('ies') and len(tok) > 5:
+        return tok[:-3] + 'y'
+    if tok.endswith('s') and not tok.endswith('ss') and len(tok) > 4:
+        return tok[:-1]
+    return tok
 
 
 def tokens(text):
-    return [t for t in re.findall(r'[a-z0-9]+', (text or '').lower()) if t not in STOP and len(t) > 2]
+    raw = re.findall(r'[a-z0-9]+', (text or '').lower().replace('-', ' ').replace('/', ' '))
+    return [stem(t) for t in raw if t not in STOP and len(t) > 2]
 
 
 def classify(url, own, rivals):
@@ -83,36 +95,90 @@ def lost_answers(score, rows, names):
     return out
 
 
-def match_own_page(prompt, pages):
+def page_pool(profile):
+    pages = []
+    seen = set()
+    for p in profile.get('pages') or []:
+        url = p.get('url')
+        if url and url not in seen:
+            pages.append(dict(p))
+            seen.add(url)
+    urls = list(profile.get('sitemap_urls') or [])
+    if not urls and profile.get('origin'):
+        try:
+            urls = sitemap_inventory(profile['origin']).get('urls') or []
+        except Exception:
+            urls = []
+    for u in urls:
+        if u not in seen:
+            pages.append({'url': u, 'title': '', 'h1': '', 'text': '', 'kind': kind_of(u)})
+            seen.add(u)
+    return pages
+
+
+def score_page(prompt, page):
     want = set(tokens(prompt))
     if not want:
-        return None
-    best, score_n = None, 0
-    for p in pages or []:
-        blob = ' '.join([p.get('url') or '', p.get('title') or '', p.get('h1') or '',
-                         p.get('kind') or '', (p.get('text') or '')[:400]])
-        hit = len(want & set(tokens(blob)))
-        if hit > score_n:
-            best, score_n = p, hit
-    if best and score_n >= 2:
-        return {'url': best.get('url'), 'title': best.get('title'), 'kind': best.get('kind'),
-                'overlap': score_n, 'action': 'improve'}
-    return None
+        return 0, 0, 0
+    path = urllib.parse.urlsplit(page.get('url') or '').path
+    url_hit = len(want & set(tokens(path)))
+    title_hit = len(want & set(tokens('%s %s' % (page.get('title') or '', page.get('h1') or ''))))
+    body_hit = len(want & set(tokens((page.get('text') or '')[:PAGE_TEXT])))
+    return url_hit * 3 + title_hit * 2 + body_hit, url_hit, title_hit
 
 
-def read_cited(url):
+def read_page_full(url):
     s, final, body = get(url)
-    page = {'url': url, 'final_url': final, 'status': s, 'read': s == 200 and '<' in (body or '')}
+    page = {'url': final if s == 200 else url, 'status': s, 'read': s == 200 and '<' in (body or '')}
     if page['read']:
-        page['text'] = html_text(body, 2500)
+        page['text'] = html_text(re.sub(r'(?is)<(nav|header|footer)[^>]*>.*?</\1>', ' ', body), PAGE_TEXT)
         page['title'] = ''
+        page['h1'] = ''
         m = re.search(r'<title[^>]*>(.*?)</title>', body or '', re.S | re.I)
         if m:
             page['title'] = html_text(m.group(1), 200)
+        h = re.search(r'<h1[^>]*>(.*?)</h1>', body or '', re.S | re.I)
+        if h:
+            page['h1'] = html_text(h.group(1), 200)
+        page['kind'] = kind_of(page['url'])
     else:
         page['text'] = ''
         page['note'] = 'Could not read this page (HTTP %s).' % s
     return page
+
+
+def match_own_page(prompt, pages, fetch_missing=True):
+    ranked = []
+    for p in pages or []:
+        total, url_hit, title_hit = score_page(prompt, p)
+        ranked.append((total, url_hit, title_hit, p))
+    ranked.sort(key=lambda x: (-x[0], -x[1], -x[2]))
+    if not ranked or ranked[0][0] < 4:
+        return None
+    best = ranked[0][3]
+    if fetch_missing and not (best.get('text') or best.get('title')):
+        fetched = read_page_full(best['url'])
+        if fetched.get('read'):
+            best = dict(best)
+            best.update({k: fetched.get(k) for k in ('url', 'title', 'h1', 'text', 'kind')})
+            total, url_hit, title_hit = score_page(prompt, best)
+            if total < 4:
+                return None
+        else:
+            return {'url': best.get('url'), 'title': best.get('title'), 'kind': best.get('kind'),
+                    'score': ranked[0][0], 'action': 'improve', 'verified': False,
+                    'note': fetched.get('note') or 'Candidate from the sitemap; page was not read.'}
+    runner = ranked[1][0] if len(ranked) > 1 else 0
+    return {
+        'url': best.get('url'),
+        'title': best.get('title'),
+        'kind': best.get('kind'),
+        'score': ranked[0][0],
+        'runner_up': runner,
+        'action': 'improve',
+        'verified': False,
+        'note': 'Candidate match. Open the page and confirm it answers this prompt before drafting.',
+    }
 
 
 def names_on(page_text, names):
@@ -123,7 +189,7 @@ def names_on(page_text, names):
 def gap_for(prompt, own_page, cited_notes, company):
     bits = []
     if own_page:
-        bits.append('An existing page already covers this prompt: %s. Improve that page rather than writing a second one.' % own_page['url'])
+        bits.append('Candidate existing page: %s. Verify it answers this prompt, then improve it rather than writing a second page.' % own_page['url'])
     else:
         bits.append('No existing company page clearly covers this prompt.')
     missing = [c for c in cited_notes if c.get('competitors_named') and not c.get('company_named')]
@@ -167,8 +233,10 @@ def main(argv=None):
     fetch_list = [c for c in cited_index.values() if c['kind'] != 'own']
     fetch_list.sort(key=lambda c: (-len(c['prompts']), c['url']))
     fetched = {}
+    extracts = os.path.join(folder, 'pages')
+    os.makedirs(extracts, exist_ok=True)
     for item in fetch_list[:max(args.fetch, 0)]:
-        page = read_cited(item['url'])
+        page = read_page_full(item['url'])
         rival_names = []
         for rival, meta in rivals.items():
             if names_on(page.get('text'), [rival] + list(meta.get('aliases') or [])):
@@ -183,10 +251,15 @@ def main(argv=None):
             'competitors_named': rival_names,
             'note': page.get('note'),
             'prompts': item['prompts'],
+            'excerpt': (page.get('text') or '')[:500],
         }
+        if page.get('read'):
+            slug = re.sub(r'[^a-z0-9]+', '-', item['url'].lower()).strip('-')[:80]
+            with open(os.path.join(extracts, slug + '.md'), 'w', encoding='utf-8') as f:
+                f.write('# %s\n\n%s\n\n%s\n' % (page.get('title') or item['url'], item['url'], page.get('text') or ''))
 
     diagnoses = []
-    pages = profile.get('pages') or []
+    pages = page_pool(profile)
     for scored, row in lost:
         prompt = prompt_text(row) or (scored or {}).get('prompt') or ''
         own_page = match_own_page(prompt, pages)
@@ -220,6 +293,7 @@ def main(argv=None):
         'diagnoses': diagnoses,
         'fetch_cap': args.fetch,
         'prompt_cap': args.prompts,
+        'sitemap_urls_considered': len(profile.get('sitemap_urls') or []),
     }
     json.dump(out, open(os.path.join(folder, 'diagnosis.json'), 'w'), indent=1, ensure_ascii=False)
 
@@ -227,6 +301,7 @@ def main(argv=None):
          'Lost discovery prompts checked: %d. Cited pages read: %d. Unread: %d.' % (
              out['lost_prompts'], out['pages_read'], out['pages_unread']),
          'Scope is bounded: at most %d lost prompts and %d cited pages.' % (args.prompts, args.fetch),
+         'Page matches are candidates. Open each matched page and confirm it answers the prompt.',
          '']
     if mention_gap:
         L += ['## Pages that name competitors and not the company', '']
@@ -239,7 +314,8 @@ def main(argv=None):
         L.append('### %s' % (d['prompt'] or d['id'] or 'prompt'))
         L.append(d['gap'])
         if d['own_page']:
-            L.append('Existing page: %s (%s).' % (d['own_page']['url'], d['own_page'].get('title') or 'untitled'))
+            L.append('Candidate page: %s (%s). Verify before drafting.' % (
+                d['own_page']['url'], d['own_page'].get('title') or 'untitled'))
         L.append('')
     if not diagnoses:
         L.append('No lost discovery prompts were available to diagnose.')

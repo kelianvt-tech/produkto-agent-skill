@@ -234,6 +234,8 @@ def main():
         rec_hit = None
         if isinstance(rec, list):
             rec_hit = any(mentioned_in(x, names)[0] or x.strip().lower() in {n.lower() for n in names} for x in rec)
+            if rec_hit:
+                named_flag = True
         rival_hits = []
         blob = text or ' '.join((n.get('brand') or '') for n in (r.get('named') or []))
         for rival, meta in rivals.items():
@@ -278,9 +280,12 @@ def main():
         for b in s['competitors_mentioned']:
             rival_counts[b] += 1
         if isinstance(s['recommended_list'], list):
+            already = {x.lower() for x in s['competitors_mentioned']}
             for b in s['recommended_list']:
-                if not mentioned_in(str(b), names)[0]:
-                    rival_counts[str(b)] += 0  # keep key if present
+                name_b = str(b).strip()
+                if name_b and not mentioned_in(name_b, names)[0] and name_b.lower() not in already:
+                    rival_counts[name_b] += 1
+                    already.add(name_b.lower())
     rec_share = collections.Counter()
     rec_total = 0
     for s in labelled:
@@ -319,9 +324,9 @@ def main():
         'store_named': mention_n,
         'company_named': mention_n,
         'rate': round(mention_n / len(discovery) * 100, 1) if discovery else 0,
-        'share_of_voice': ({b: round(c / rec_total * 100, 1) for b, c in rec_share.most_common()}
+        'share_of_voice': ({b: round(c / rec_total * 100, 1) for b, c in rec_share.most_common() if c > 0}
                            if rec_total else {}),
-        'competitors': rival_counts.most_common(15),
+        'competitors': [(b, c) for b, c in rival_counts.most_common(15) if c > 0],
         'sites': sites.most_common(15),
         'samples': samples,
         'named_prompts': {

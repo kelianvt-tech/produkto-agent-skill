@@ -8,6 +8,7 @@ Read the homepage, the about page, the pricing page (if any) and the 5 to 10 pag
  "description": "<what the company says it does, its own words>",
  "competitors": {"Rival": "rival.example"},
  "not_confused_with": [],
+ "sitemap_urls": ["https://example.com/pricing", "https://example.com/compare/rival"],
  "pages": [{"url": "https://example.com/pricing", "kind": "pricing", "title": "...", "h1": "...",
    "meta_description": "...", "structured_data": ["organization"], "text": "<the page's own words>"}],
  "products": [],

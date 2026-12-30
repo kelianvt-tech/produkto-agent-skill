@@ -99,9 +99,11 @@ automatically, after saying the cost and getting a yes (`references/dataforseo.m
 
 ## Step 4: label recommendations, then score
 
-Read every saved answer. For each discovery answer, add a `recommended` list: the companies the answer
-presents as a choice, in order. Use `[]` when it recommends none. A passing mention is not a
-recommendation. Then run `python3 scripts/score.py produkto/<domain>`.
+Run `python3 scripts/label.py produkto/<domain>`. Read every saved answer and fill the `recommended`
+line in `labels.md`: the companies the answer presents as a choice, in order. Use `[]` when it
+recommends none. A passing mention is not a recommendation. Then run
+`python3 scripts/label.py produkto/<domain> --apply` and `python3 scripts/score.py produkto/<domain>`.
+A recommended company counts as mentioned.
 
 It writes `score.md`: mentioned, recommended, and own site cited, kept apart; named prompts kept out of
 the discovery score; aliases and name collisions; repeated samples; competitor counts and recommendation
@@ -115,11 +117,16 @@ Then:
 
 ## Step 5: competitor diagnosis
 
-Run `python3 scripts/diagnose.py produkto/<domain>`. Follow `references/diagnosis.md`. Read the
-competitor and third-party pages AI cites on lost prompts, compare them with the company's own pages,
-and write the concrete gap. Find lists, review sites, Reddit or forum threads and YouTube videos that
-name competitors but not the company. If the company already has a page for that prompt, mark it for
-an edit rather than a new page. Keep the scope bounded. A label such as "not mentioned" is not enough.
+Run `python3 scripts/pages.py produkto/<domain>` and `python3 scripts/diagnose.py produkto/<domain>`.
+Follow `references/diagnosis.md`. Read the competitor and third-party pages AI cites on lost prompts,
+compare them with the company's own pages, and write the concrete gap. Matching uses the full sitemap,
+not only the crawled subset. Open each candidate company page and confirm it answers the prompt before
+treating it as the page to edit. Find lists, review sites, Reddit or forum threads and YouTube videos
+that name competitors but not the company. Keep the scope bounded. A label such as "not mentioned" is
+not enough.
+
+Run helper scripts as plain commands, for example `python3 scripts/collect.py produkto/<domain>`.
+Do not prefix them with a variable assignment.
 
 ## Step 6: site check
 
@@ -133,8 +140,8 @@ of the fixes. The full check is the produkto-site-health skill.
 ## Step 7: the report and drafts
 
 Run `python3 scripts/report.py produkto/<domain>`, then edit `report.md` so every line is true to the
-files. The report has: a clear verdict, the scoreboard, competitors, why the company loses from
-`diagnosis.md`, wrong facts with sources, site problems, and ranked specific fixes tied to evidence.
+files. The report has: a one-line verdict, the top fixes table, the scoreboard, a breakdown of why the
+company lost, competitors, wrong facts with sources, site problems, and method details lower down.
 Follow `references/report.md`.
 
 Then write the default draft set in `references/drafts.md`: up to 8 pitches (`references/offsite.md`)

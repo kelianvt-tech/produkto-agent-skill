@@ -3,11 +3,13 @@
 
     python3 report.py <folder>
 
-Uses company.json, score.json, site-check.json, answers.jsonl and collect-status.json.
-Does not invent scores or answers. Missing pieces are named as missing.
+Uses company.json, score.json, diagnosis.json, site-check.json, answers.jsonl
+and collect-status.json. Does not invent scores or answers. Missing pieces are
+named as missing.
 """
 import json
 import os
+import re
 import sys
 
 
@@ -30,6 +32,40 @@ def load_rows(folder):
     return rows
 
 
+def draft_files(folder):
+    fixes = os.path.join(folder, 'fixes')
+    if not os.path.isdir(fixes):
+        return []
+    return sorted(n for n in os.listdir(fixes) if not n.startswith('.'))
+
+
+def draft_for(action, drafts, hints=()):
+    blob = ' '.join([action] + [str(h) for h in hints]).lower().replace('-', ' ').replace('/', ' ')
+    words = set(re.findall(r'[a-z0-9]+', blob))
+    for name in drafts:
+        stem = os.path.splitext(name)[0].lower()
+        parts = [p for p in re.split(r'[-_]', stem) if len(p) > 3 and p not in ('edit', 'page', 'draft', 'offsite')]
+        if parts and sum(1 for p in parts if p in words) >= min(2, len(parts)):
+            return name
+        if name == 'offsite.md' and ('ask ' in action.lower() or 'pitch' in action.lower()):
+            return name
+    return ''
+
+
+def loss_reason(row):
+    if row.get('recommended') is False:
+        if row.get('own_site_cited') and not row.get('mentioned'):
+            return 'Cited, not recommended'
+        if row.get('mentioned'):
+            return 'Named, not recommended'
+        return 'Not mentioned'
+    if row.get('recommended') is None and not row.get('mentioned'):
+        return 'Not mentioned'
+    if row.get('recommended') is False or (row.get('recommended') is None and row.get('mentioned')):
+        return 'Named, not recommended'
+    return None
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -45,6 +81,7 @@ def main():
     cited = (score.get('own_site_cited') or {})
     rec = score.get('recommended')
     discovery = score.get('discovery_answers') or 0
+    drafts = draft_files(folder)
 
     if discovery:
         verdict = '%s was mentioned in %d of %d discovery answers' % (
@@ -52,26 +89,43 @@ def main():
         if rec:
             verdict += ', recommended in %d of %d labelled answers' % (rec.get('count') or 0, rec.get('of') or 0)
         verdict += ', and its own site was cited in %d of %d.' % (cited.get('count') or 0, cited.get('of') or discovery)
+        comps = score.get('competitors') or []
+        if comps:
+            verdict += ' %s was named in %d.' % (comps[0][0], comps[0][1])
     else:
         verdict = 'No discovery answers were scored yet, so there is no visibility verdict.'
 
     L = ['# Audit report: %s' % name, '',
-         '## Verdict', '', verdict, '',
+         '**Verdict:** %s' % verdict, '',
          'One run is a snapshot. Answers change between assistants, people and days.', '']
 
-    L += ['## How answers were collected', '']
-    if status:
-        L.append('- Isolation: %s' % (status.get('isolation') or 'unknown'))
-        L.append('- %s' % (status.get('reason') or ''))
-        L.append('- Answers saved: %s. Simulated answers: %s.' % (
-            status.get('answers_saved'), 'yes' if status.get('simulated') else 'no'))
-        if status.get('isolation') in ('unavailable', 'needs-api-key') or (
-                status.get('answers_saved') == 0 and status.get('failed')):
-            L.append('- Isolated Claude collection did not run. Use the paste pack for Google, ChatGPT, and Claude.')
+    L += ['## Top fixes', '',
+          '| # | Action | Evidence | Prompts | Draft |',
+          '|---|---|---|---|---|']
+    fixes = []
+    for p in site.get('problems') or []:
+        if 'robots.txt' in p or 'noindex' in p or 'JavaScript' in p or 'little text' in p:
+            fixes.append((p, 'site-check.md', 'all', draft_for(p, drafts)))
+    for d in (diagnosis.get('diagnoses') or [])[:6]:
+        own = d.get('own_page') or {}
+        if own.get('url'):
+            action = 'Edit %s' % own['url']
+        else:
+            action = 'Write a page for: %s' % (d.get('prompt') or d.get('id'))
+        fixes.append((action, d.get('gap') or 'diagnosis.md', d.get('id') or '',
+                      draft_for(action, drafts, [d.get('prompt') or '', own.get('url') or ''])))
+    for g in (diagnosis.get('mention_gap') or [])[:4]:
+        action = 'Ask %s to consider %s' % (g.get('url'), name)
+        fixes.append((action, 'Cited page names competitors and not %s' % name,
+                      ', '.join(g.get('prompts') or []),
+                      draft_for(action, drafts, g.get('prompts') or []) or ('offsite.md' if 'offsite.md' in drafts else '')))
+    if not fixes:
+        L.append('| 1 | Re-run collection, labelling and diagnosis | missing scores or diagnosis |  |  |')
     else:
-        L.append('- No collect-status.json. Say which assistants were used and whether answers were pasted by hand.')
-    engines = sorted({r.get('engine') for r in rows if r.get('engine')})
-    L.append('- Engines in answers.jsonl: %s' % (', '.join(engines) or 'none'))
+        for i, (action, evidence, prompts, draft) in enumerate(fixes[:10], 1):
+            L.append('| %d | %s | %s | %s | %s |' % (
+                i, action.replace('|', '/'), (evidence or '').replace('|', '/')[:180],
+                prompts or '', draft or 'no'))
     L.append('')
 
     L += ['## Scoreboard', '',
@@ -85,49 +139,36 @@ def main():
     L.append('| Named prompts kept out of the score | %s |' % (score.get('named_prompt_answers') or 0))
     L.append('')
 
+    L += ['## Why the company lost', '',
+          '| Reason | Count | Example |', '|---|---|---|']
+    buckets = {}
+    source_rows = diagnosis.get('diagnoses') or [s for s in (score.get('by_answer') or []) if not s.get('named_prompt')]
+    for s in source_rows:
+        reason = loss_reason(s)
+        if not reason:
+            continue
+        buckets.setdefault(reason, []).append(s.get('id') or s.get('prompt') or 'prompt')
+    if buckets:
+        for reason, ids in buckets.items():
+            L.append('| %s | %d | %s |' % (reason, len(ids), ids[0]))
+    else:
+        L.append('| none recorded | 0 |  |')
+    if diagnosis.get('diagnoses'):
+        L += ['', 'Concrete gaps:', '']
+        for d in diagnosis['diagnoses'][:8]:
+            L.append('- %s: %s' % (d.get('id') or d.get('prompt'), d.get('gap') or ''))
+    L.append('')
+
     L += ['## Competitors', '', '| Company | Discovery answers |', '|---|---|']
-    comps = score.get('competitors') or []
+    comps = [(b, c) for b, c in (score.get('competitors') or []) if c]
     if comps:
         L += ['| %s | %s |' % (b, c) for b, c in comps]
     else:
         L.append('| none recorded | 0 |')
-    if score.get('share_of_voice'):
+    share = {b: p for b, p in (score.get('share_of_voice') or {}).items() if p}
+    if share:
         L += ['', 'Recommendation share:', '']
-        L += ['- %s: %s%%' % (b, p) for b, p in score['share_of_voice'].items()]
-    L.append('')
-
-    L += ['## Why the company loses', '']
-    losses = []
-    diagnoses = diagnosis.get('diagnoses') or []
-    if diagnoses:
-        for d in diagnoses[:12]:
-            L.append('- %s' % (d.get('prompt') or d.get('id') or 'prompt'))
-            L.append('  %s' % (d.get('gap') or 'No gap written.'))
-            losses.append(d.get('prompt') or d.get('id') or 'prompt')
-        gaps = diagnosis.get('mention_gap') or []
-        if gaps:
-            L += ['', 'Pages that name competitors and not the company:', '']
-            for g in gaps[:8]:
-                L.append('- %s (%s): names %s' % (
-                    g.get('url'), g.get('kind'), ', '.join(g.get('competitors_named') or [])))
-    else:
-        for s in score.get('by_answer') or []:
-            if s.get('named_prompt'):
-                continue
-            if s.get('recommended') is False:
-                if s.get('own_site_cited') and not s.get('mentioned'):
-                    losses.append('Cited, not named: %s' % (s.get('prompt') or s.get('id')))
-                elif s.get('mentioned'):
-                    losses.append('Named, not recommended: %s' % (s.get('prompt') or s.get('id')))
-                else:
-                    losses.append('Not in the answer: %s' % (s.get('prompt') or s.get('id')))
-            elif s.get('recommended') is None and not s.get('mentioned'):
-                losses.append('Not mentioned: %s' % (s.get('prompt') or s.get('id')))
-        if losses:
-            L += ['- %s' % x for x in losses[:20]]
-            L.append('- Run diagnose.py for the concrete gap behind each lost prompt.')
-        else:
-            L.append('- No lost discovery prompts recorded, or recommendation labels are still missing.')
+        L += ['- %s: %s%%' % (b, p) for b, p in share.items()]
     L.append('')
 
     L += ['## Wrong facts', '']
@@ -152,24 +193,19 @@ def main():
         L.append('- Site check has not been run.')
     L.append('')
 
-    L += ['## Ranked fixes', '',
-          'Each fix below is tied to a measured finding. Drafts, when written, live in `fixes/`.', '']
-    fixes = []
-    for p in problems:
-        if 'robots.txt' in p or 'noindex' in p or 'JavaScript' in p or 'little text' in p:
-            fixes.append(p)
-    for s in score.get('sites') or []:
-        host, n = s[0], s[1]
-        own = (company.get('origin') or '').replace('https://', '').replace('http://', '').replace('www.', '')
-        if host and host != own and n:
-            fixes.append('Review %s, cited in %d discovery answers, and whether it names %s.' % (host, n, name))
-    for item in losses[:5]:
-        fixes.append('Work the prompt that lost: %s' % item)
-    if not fixes:
-        L.append('1. Re-run collection and labelling before ranking fixes.')
+    engines = sorted({r.get('engine') for r in rows if r.get('engine')})
+    L += ['## Method', '']
+    if status:
+        L.append('- Isolation: %s' % (status.get('isolation') or 'unknown'))
+        L.append('- %s' % (status.get('reason') or ''))
+        L.append('- Answers saved: %s. Simulated answers: %s.' % (
+            status.get('answers_saved'), 'yes' if status.get('simulated') else 'no'))
+        if status.get('isolation') in ('unavailable', 'needs-api-key') or (
+                status.get('answers_saved') == 0 and status.get('failed')):
+            L.append('- Isolated Claude collection did not run. Use the paste pack for Google, ChatGPT, and Claude.')
     else:
-        for i, f in enumerate(fixes[:12], 1):
-            L.append('%d. %s' % (i, f))
+        L.append('- No collect-status.json. Say which assistants were used and whether answers were pasted by hand.')
+    L.append('- Engines in answers.jsonl: %s' % (', '.join(engines) or 'none'))
     L += ['', '## Limits', '',
           '- Assistants measured: %s' % (', '.join(engines) or 'none'),
           '- Discovery answers: %s' % discovery,

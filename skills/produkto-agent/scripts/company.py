@@ -388,6 +388,7 @@ def read_site(origin, company, store=False):
         sitemap_pages=inv['url_count'],
         sitemap_count_complete=inv['count_complete'],
         sitemap_newest_lastmod=inv['newest_lastmod'],
+        sitemap_urls=urls,
         page_kinds={k: len(v) for k, v in by_kind.items()},
         pages=pages,
     )

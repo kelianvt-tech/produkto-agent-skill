@@ -27,8 +27,14 @@ From a terminal instead: `claude plugin marketplace add kelianvt-tech/produkto-a
 
 Starts from a domain. Reads the site, writes the prompts buyers ask Google, ChatGPT, and Claude, collects
 genuine answers from fresh isolated Claude sessions, scores whether you are mentioned, recommended, or
-cited, checks key pages, and hands back one report with a verdict and ranked fixes. The other skills are
-optional follow-ups.
+cited, diagnoses why competitors win, checks key pages, and hands back one report plus a default set of
+drafts. The other skills are optional follow-ups.
+
+From a checkout, a full mechanical run is:
+
+```
+python3 skills/produkto-agent/scripts/audit.py yourcompany.com
+```
 
 ## The other skills
 
@@ -63,9 +69,10 @@ Ask for them by name ("run produkto-lists for yourcompany.com"), or use them aft
 
 ## What you get
 
-A folder `produkto/<your-domain>/` with `report.md` (the verdict, scoreboard, competitors, wrong facts and
-ranked fixes), `score.md`, `site-check.md`, `paste-pack.md` (the same prompts to paste into Google,
-ChatGPT, and Claude), `fixes/` when drafts were written, and one subfolder per follow-up skill you run.
+A folder `produkto/<your-domain>/` with `report.md` (a one-line verdict, top fixes, scoreboard, why the
+company lost, competitors, wrong facts, site problems and method), `score.md`, `diagnosis.md`,
+`site-check.md`, `paste-pack.md` (the same prompts to paste into Google, ChatGPT, and Claude), `fixes/`
+when drafts were written, and one subfolder per follow-up skill you run.
 
 ## Good to know
 

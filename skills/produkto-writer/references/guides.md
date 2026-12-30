@@ -28,8 +28,9 @@ The shape Produkto uses for stores, and it works for any brand helping a buyer c
 Rules for this shape: a guide recommends the brand's own options where they genuinely fit; it doesn't
 name or criticise other brands (that's a comparison page, see `comparisons.md`). Prices only when the
 question names a budget. General category knowledge is fine when stated as general, never as a promise
-about the brand's product. No statistics a source doesn't give. Don't write to the reader about AI or
-search unless that is the topic.
+about the brand's product. A statistic is fine when the source, date and measure are named. Don't write
+to the reader about AI or search unless that is the topic. For software companies, send head-to-head
+and alternatives work to `comparisons.md` rather than forcing it into a guide.
 
 ## Use-case or role guide
 For "X for dentists", "X for small teams", "X for wet climates".

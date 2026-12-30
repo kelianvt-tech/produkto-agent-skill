@@ -15,6 +15,8 @@ import company  # noqa: E402
 import site_check  # noqa: E402
 import score  # noqa: E402
 import collect  # noqa: E402
+import diagnose  # noqa: E402
+import label  # noqa: E402
 
 PAGE = '''<html lang="en"><head><title>Kit | Acme</title>
 <meta name="description" content="A small pod that watches for falls.">
@@ -440,6 +442,81 @@ def test_sitemap_inventory_does_not_silently_drop_the_count():
     assert 'incomplete' in report['note']
 
 
+class DiagnoseSite(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        pages = {
+            '/best': '<html><body><h1>Best issue trackers</h1><p>Rival Board is the usual pick for software teams.</p><p>%s</p></body></html>' % ('More detail. ' * 400),
+            '/rival': '<html><body><h1>Rival Board</h1><p>Rival Board pricing starts at $10. Built for software teams.</p></body></html>',
+            '/compare/issue-tracker-software-team': '<html><head><title>Issue tracker for a software team</title></head><body><h1>Issue tracker for a software team</h1><p>Northwind Issues is built for a software team that needs an issue tracker.</p></body></html>',
+            '/about': '<html><head><title>About Northwind</title></head><body><h1>About</h1><p>We make software for teams.</p></body></html>',
+        }
+        body = pages.get(self.path.split('?')[0])
+        if not body:
+            self.send_response(404)
+            self.end_headers()
+            return
+        data = body.encode()
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html')
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+def test_diagnose_finds_mention_gap_and_existing_page():
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), DiagnoseSite)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = 'http://127.0.0.1:%d' % srv.server_address[1]
+    d = tempfile.mkdtemp()
+    json.dump({
+        'origin': 'https://northwind.example', 'name': 'Northwind Issues',
+        'aliases': ['Northwind'],
+        'competitors': {'Rival Board': {'domain': '127.0.0.1', 'aliases': []}},
+        'pages': [{'url': 'https://northwind.example/about',
+                   'title': 'About Northwind', 'kind': 'about',
+                   'text': 'We make software for teams.'}],
+        'sitemap_urls': ['https://northwind.example/about',
+                         base + '/compare/issue-tracker-software-team'],
+    }, open(os.path.join(d, 'company.json'), 'w'))
+    rows = [{
+        'id': 'p01', 'question': 'best issue tracker for a software team',
+        'engine': 'fixture', 'text': 'Rival Board is the usual pick.',
+        'cited': [base + '/best', base + '/rival'],
+        'recommended': ['Rival Board'],
+    }]
+    open(os.path.join(d, 'answers.jsonl'), 'w').write(json.dumps(rows[0]) + '\n')
+    json.dump({'by_answer': [{'id': 'p01', 'prompt': 'best issue tracker for a software team',
+                              'named_prompt': False, 'mentioned': False, 'recommended': False,
+                              'competitors_mentioned': ['Rival Board']}]},
+              open(os.path.join(d, 'score.json'), 'w'))
+    try:
+        subprocess.run([sys.executable, os.path.join(SCRIPTS, 'diagnose.py'), d, '--fetch', '4'],
+                       check=True, capture_output=True)
+    finally:
+        srv.shutdown()
+    out = json.load(open(os.path.join(d, 'diagnosis.json')))
+    assert out['lost_prompts'] == 1
+    assert out['pages_read'] >= 1
+    gap = out['diagnoses'][0]
+    assert gap['own_page'] is None
+    urls = [item['url'] for item in gap['page_shortlist']]
+    assert any('issue-tracker-software-team' in u for u in urls)
+    assert 'Shortlist only' in gap['gap']
+    extract = ''
+    pages_dir = os.path.join(d, 'pages')
+    for name in os.listdir(pages_dir):
+        extract += open(os.path.join(pages_dir, name)).read()
+    assert 'More detail.' in extract
+    md = open(os.path.join(d, 'diagnosis.md')).read()
+    assert 'why the company loses' in md
+    assert 'shortlists' in md
+    assert 'full saved page text' in md
+    assert '\u2014' not in md
+
+
 def test_report_writes_from_measured_files():
     d = tempfile.mkdtemp()
     json.dump({'origin': 'https://northwind.example', 'name': 'Northwind Issues'},
@@ -455,17 +532,127 @@ def test_report_writes_from_measured_files():
               open(os.path.join(d, 'score.json'), 'w'))
     json.dump({'problems': ['OAI-SearchBot is blocked on /pricing in robots.txt.']},
               open(os.path.join(d, 'site-check.json'), 'w'))
+    json.dump({'diagnoses': [{'id': 'p01', 'prompt': 'best issue tracker',
+                              'mentioned': False, 'recommended': False,
+                              'own_page': {'url': 'https://northwind.example/compare/best-issue-trackers',
+                                           'verified': True},
+                              'gap': 'Cited lists name Rival Board and not Northwind Issues.'}]},
+              open(os.path.join(d, 'diagnosis.json'), 'w'))
     json.dump({'isolation': 'needs-api-key', 'reason': 'no key', 'answers_saved': 0, 'simulated': False},
               open(os.path.join(d, 'collect-status.json'), 'w'))
     open(os.path.join(d, 'answers.jsonl'), 'w').write('')
+    os.makedirs(os.path.join(d, 'fixes'))
+    open(os.path.join(d, 'fixes', 'robots-pricing.md'), 'w').write('draft\n')
+    open(os.path.join(d, 'fixes', 'edit-best-issue-trackers.md'), 'w').write('draft\n')
     subprocess.run([sys.executable, os.path.join(SCRIPTS, 'report.py'), d], check=True, capture_output=True)
     md = open(os.path.join(d, 'report.md')).read()
     assert 'Verdict' in md and 'Rival Board' in md
+    assert '## Top fixes' in md
+    assert '| # | Action | Evidence | Prompts | Draft |' in md
+    assert 'robots-pricing.md' in md
+    assert 'edit-best-issue-trackers.md' in md
+    assert 'Edit https://northwind.example/compare/best-issue-trackers' in md
+    assert '## Why the company lost' in md
+    assert '## Method' in md
+    assert md.index('## Top fixes') < md.index('## Method')
     assert 'Isolated Claude collection did not run' in md
     assert 'done-for-you service' in md
     assert 'https://getprodukto.com/#request' in md
     assert 'works on placements' in md
     assert '\u2014' not in md
+
+
+def test_match_own_page_uses_sitemap_and_skips_generic_about():
+    pages = diagnose.page_pool({
+        'pages': [{'url': 'https://northwind.example/about', 'title': 'About Northwind',
+                   'text': 'We make software for teams.'}],
+        'sitemap_urls': [
+            'https://northwind.example/about',
+            'https://northwind.example/compare/issue-tracker-software-team',
+        ],
+    })
+    short = diagnose.shortlist_pages('best issue tracker for a software team', pages)
+    assert short and any('issue-tracker-software-team' in item['url'] for item in short)
+    assert all(item['verified'] is False for item in short)
+    none = diagnose.shortlist_pages('payroll tax filing for agencies', pages)
+    assert none == []
+
+
+def test_shortlist_keeps_sitemap_url_when_crawled_page_has_more_body_text():
+    pages = diagnose.page_pool({
+        'pages': [{'url': 'https://northwind.example/compare/best-crm-for-software-teams',
+                   'title': 'Best CRM for software teams',
+                   'text': 'software teams issue tracker compare agencies ' * 40}],
+        'sitemap_urls': [
+            'https://northwind.example/compare/best-crm-for-software-teams',
+            'https://northwind.example/compare/best-issue-tracker-software',
+        ],
+    })
+    short = diagnose.shortlist_pages('best issue tracker for a software team', pages)
+    urls = [item['url'] for item in short]
+    assert any('best-issue-tracker-software' in u for u in urls)
+
+
+def test_report_does_not_edit_an_unverified_page():
+    d = tempfile.mkdtemp()
+    json.dump({'origin': 'https://northwind.example', 'name': 'Northwind Issues'},
+              open(os.path.join(d, 'company.json'), 'w'))
+    json.dump({'discovery_answers': 1, 'mentioned': {'count': 0, 'of': 1},
+               'own_site_cited': {'count': 0, 'of': 1},
+               'competitors': [['Rival Board', 1]],
+               'by_answer': [{'id': 'p01', 'prompt': 'best issue tracker', 'mentioned': False,
+                              'recommended': False, 'own_site_cited': False, 'named_prompt': False}]},
+              open(os.path.join(d, 'score.json'), 'w'))
+    json.dump({'diagnoses': [{'id': 'p01', 'prompt': 'best issue tracker',
+                              'mentioned': False, 'recommended': False,
+                              'own_page': {'url': 'https://northwind.example/about', 'verified': False},
+                              'page_shortlist': [{'url': 'https://northwind.example/about'}],
+                              'gap': 'Shortlist only.'}]},
+              open(os.path.join(d, 'diagnosis.json'), 'w'))
+    open(os.path.join(d, 'answers.jsonl'), 'w').write('')
+    subprocess.run([sys.executable, os.path.join(SCRIPTS, 'report.py'), d], check=True, capture_output=True)
+    md = open(os.path.join(d, 'report.md')).read()
+    assert 'Edit https://northwind.example/about' not in md
+    assert 'Pick the company page for: best issue tracker' in md
+
+
+def test_score_recommended_counts_as_mentioned_and_hides_zero_share():
+    d = tempfile.mkdtemp()
+    json.dump({'origin': 'https://northwind.example', 'name': 'Northwind Issues',
+               'competitors': {'Rival Board': 'rival.example'}},
+              open(os.path.join(d, 'company.json'), 'w'))
+    rows = [{
+        'id': 'p01', 'question': 'best issue tracker', 'engine': 'fixture',
+        'text': 'Several tools exist.', 'cited': [],
+        'recommended': ['Northwind Issues', 'Rival Board'],
+    }]
+    open(os.path.join(d, 'answers.jsonl'), 'w').write(json.dumps(rows[0]) + '\n')
+    subprocess.run([sys.executable, os.path.join(SCRIPTS, 'score.py'), d], check=True, capture_output=True)
+    out = json.load(open(os.path.join(d, 'score.json')))
+    assert out['mentioned']['count'] == 1
+    assert out['recommended']['count'] == 1
+    assert all(c > 0 for _, c in out['competitors'])
+    assert all(v > 0 for v in out['share_of_voice'].values())
+    md = open(os.path.join(d, 'score.md')).read()
+    assert '| Rival Board | 0 |' not in md
+
+
+def test_label_sheet_and_apply():
+    d = tempfile.mkdtemp()
+    json.dump({'origin': 'https://northwind.example', 'name': 'Northwind Issues',
+               'competitors': {'Rival Board': 'rival.example'}},
+              open(os.path.join(d, 'company.json'), 'w'))
+    row = {'id': 'p01', 'question': 'best issue tracker', 'engine': 'fixture',
+           'text': 'Rival Board and Northwind Issues are common picks.', 'cited': []}
+    open(os.path.join(d, 'answers.jsonl'), 'w').write(json.dumps(row) + '\n')
+    label.write_sheet(d)
+    sheet = open(os.path.join(d, 'labels.md')).read()
+    assert 'Northwind Issues' in sheet and 'Rival Board' in sheet
+    open(os.path.join(d, 'labels.md'), 'w').write(sheet.replace('recommended:\n', 'recommended: Rival Board, Northwind Issues\n'))
+    label.apply_sheet(d)
+    saved = json.loads(open(os.path.join(d, 'answers.jsonl')).read().splitlines()[0])
+    assert saved['recommended'] == ['Rival Board', 'Northwind Issues']
+    assert saved['company_named'] is True
 
 
 def test_collect_default_asks_discovery_and_named_prompts():

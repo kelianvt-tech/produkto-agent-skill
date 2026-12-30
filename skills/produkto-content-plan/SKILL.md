@@ -37,8 +37,8 @@ Not for:
     report if the site has it.
   - GA4 conversions by landing page, the brand's facts and claims it must not make, competitors it
     already knows.
-  - Files from produkto-agent in `produkto/<domain>/`: `store.json`, `questions.md`, `answers.jsonl`,
-    `score.md`, `site-check.md`. Reuse them; don't redo that work.
+  - Files from produkto-agent in `produkto/<domain>/`: `company.json` (older runs: `store.json`),
+    `questions.md` or `prompts.md`, `answers.jsonl`, `score.md`, `site-check.md`. Reuse them; don't redo that work.
 - **With no access to anything:** read the sitemap and public pages with your web tools, search Google
   yourself, use autocomplete and "People also ask", and write buyer questions from the brand's own pages.
   Mark every number you couldn't measure as "not checked". Say up front that the plan is lower confidence.
@@ -99,7 +99,7 @@ Output goes in `produkto/<domain>/content-plan/` in the current directory. Creat
 4. Attach Search Console numbers per page with the date range. Flag: no clear purpose, stale facts or
    years, no path to buying or contacting, two pages doing one job, a blog post where a landing page is
    needed.
-5. **If the brand sells products online:** list category and product pages too (from `store.json` if
+5. **If the brand sells products online:** list category and product pages too (from `company.json` or `store.json` if
    present). Category pages are usually the hubs for product searches.
 
 ### Stage 2: opportunities

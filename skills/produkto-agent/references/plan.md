@@ -1,27 +1,27 @@
 # PLAN.md: a 90-day plan with one ranked to-do
 
 ## Top of the file (5 lines)
-1. Named in X of Y answers (money questions: X of Y), on <assistants>, <date>, <runs> per question.
+1. Mentioned in X of Y discovery answers, recommended in X of Y if labelled, on <assistants>, <date>.
 2. Who is named most instead.
 3. The 3 things to do first.
-4. Where the brand stands: **new** (little search data, mostly searched by its own name), **growing**
-   (some non-brand searches reach a few pages), **established** (non-brand searches reach many pages).
-   Say what you based it on; with no Search Console, say "unknown".
+4. Where the company stands: **new** (little search data, mostly searched by its own name), **growing**
+   (some searches that do not use its name reach a few pages), **established** (those searches reach many
+   pages). Say what you based it on; with no Search Console, say "unknown".
 5. How it was measured, and that one run is a hint, not a ranking.
 
 ## Order of the to-do (first match goes first)
 1. **Anything that stops AI or Google reading the site**: crawler blocks, noindex, the page text only
    appearing after scripts run. (produkto-site-health)
-2. **AI saying something untrue about the brand**, fixed at the page that says them. (produkto-brand-facts)
-3. **The outside pages AI cites on money questions that don't name the brand**: pitches and corrections,
+2. **AI saying something untrue about the company**, fixed at the page that says them. (produkto-brand-facts)
+3. **The outside pages AI cites on money prompts that don't name the company**: pitches and corrections,
    small sites first. (produkto-lists)
 4. **Review sites, videos and threads in the source map.** (produkto-reviews, produkto-youtube,
    produkto-community)
-5. **Pages that are linked but not recommended**, or miss the facts a winnable question needs.
+5. **Pages that are cited but not recommended**, or miss the facts a winnable prompt needs.
    (produkto-page-review; produkto-shopping for product data)
-6. **Missing pages for winnable questions**: guides, comparisons, alternatives. (produkto-content-plan,
+6. **Missing pages for winnable prompts**: guides, comparisons, alternatives. (produkto-content-plan,
    then produkto-writer)
-7. **Product data and shopping feeds** (stores). (produkto-shopping)
+7. **Product data and shopping feeds** (only when a shop was detected). (produkto-shopping)
 8. **Housekeeping**: sitemap, llms.txt if wanted. (produkto-site-health)
 9. **Questions one big brand owns**: don't chase first; name the narrower question to aim at instead.
 

@@ -32,7 +32,7 @@ One row per page. Leave a cell blank when you don't know. Never overwrite someth
 | notes | Anything unclear |
 
 **If the brand sells products online:** add `price`, `in_stock` and `variants` for product pages, taken
-from the page or `store.json`, so later stages can see which questions the catalog can answer.
+from the page or `company.json` (older runs: `store.json`), so later stages can see which questions the catalog can answer.
 
 ## `inventory.md`
 Three lines on top (Found, Biggest gap, First move), then: counts by section and

@@ -6,7 +6,7 @@ same questions, in the same apps, with the same settings, the same number of tim
 and the comparison is broken; write it in `changes.md` and treat that check as a new baseline.
 
 ## Running a check
-1. Copy `produkto/<domain>/questions.md` and `store.json` into `results/checks/<date>/`. Don't edit the
+1. Copy `produkto/<domain>/questions.md` (or `prompts.md`) and `company.json` (older runs: `store.json`) into `results/checks/<date>/`. Don't edit the
    questions. New questions go at the bottom under a heading "Added <date>" and are compared only from
    the check they were added in.
 2. Same apps as the baseline. Your own web search is labelled `claude-web`. For Google, ChatGPT

@@ -45,7 +45,7 @@ Markup Validator at validator.schema.org, PageSpeed Insights), and give the owne
 shopping questions in Google, ChatGPT, and Claude in a private window. Say in the report what
 you could not see (Merchant Center, the feed itself) and what would confirm it.
 
-If the entry skill already ran, reuse `produkto/<domain>/store.json` (brand and catalog), `questions.md`,
+If the entry skill already ran, reuse `produkto/<domain>/company.json` (older runs: `store.json`; company and catalog), `questions.md`,
 `answers.jsonl` and `site-check.md` instead of redoing that work. If they don't exist, read the homepage
 and 5-10 product pages yourself and say you did a short version.
 
@@ -70,7 +70,7 @@ and 5-10 product pages yourself and say you did a short version.
 
 **If the brand sells products online, do steps 1-10. Every brand does steps 11-13.**
 
-1. **Pick the products.** From `store.json` or the catalog, take 10-30 products that earn the money,
+1. **Pick the products.** From `company.json` or `store.json` or the catalog, take 10-30 products that earn the money,
    spread across product types. Mark 5-10 as the main ones. For each, note the live price and stock you
    see today, with the date.
 

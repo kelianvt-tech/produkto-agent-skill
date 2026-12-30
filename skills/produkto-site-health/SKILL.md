@@ -72,9 +72,9 @@ the entry skill's checker yourself (step 1).
 
 1. **Run the quick check.** From the entry skill:
    `python3 ../produkto-agent/scripts/site_check.py <site-url> produkto/<domain>` (the path is relative
-   to this skill's folder). It reads robots.txt for the main AI and search crawlers, the homepage for a
-   noindex and for how much text arrives without JavaScript, the sitemap and `/llms.txt`, and writes
-   `site-check.md`. It tests a few store-style paths; also test the brand's own key paths by hand in step 2.
+   to this skill's folder). It reads robots.txt for the crawlers behind Google, ChatGPT, and Claude,
+   crawls a bounded set of key pages, counts the sitemap, and writes `site-check.md`. Also test the
+   company's own key paths by hand in step 2.
 
 2. **Read robots.txt on every host, bot by bot.** Each subdomain has its own file. Follow
    `references/crawlers.md`: the file's status code, leftovers from a staging site (`Disallow: /`), CSS,

@@ -71,7 +71,7 @@ shows, or signals conflict), **Worth doing**, **Leave it**.
 ## Steps
 
 ### 0. Set up
-Make `produkto/<domain>/international/`. If the entry skill ran, read `store.json`, `questions.md`,
+Make `produkto/<domain>/international/`. If the entry skill ran, read `company.json` (older runs: `store.json`), `questions.md`,
 `answers.jsonl` and `site-check.md`. If not, read the homepage, the about page and one main product or
 service page in each version yourself, and say so in the output.
 

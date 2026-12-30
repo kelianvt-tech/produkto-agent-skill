@@ -44,7 +44,7 @@ When answers come in, add one line per answer to `produkto/<domain>/answers.json
 format, with two extra fields:
 ```json
 {"question": "mejor cafetera para oficina", "engine": "claude", "market": "es-ES",
- "named": [{"brand": "Rival", "product": null}], "store_named": false, "store_position": null,
+ "named": [{"brand": "Rival", "product": null}], "company_named": false, "company_position": null,
  "cited": ["https://www.example.es/mejores-cafeteras"], "brand_version_cited": null,
  "price_shown": null}
 ```

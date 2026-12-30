@@ -1,6 +1,6 @@
 {
   "name": "produkto-agent",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Free Claude skills from Produkto for AI visibility, for any company: checks whether Google, ChatGPT, and Claude mention, recommend, or cite you or your competitors and which pages they read, then writes one report and optional follow-up drafts. Writes files, never publishes or sends.",
   "author": {
     "name": "Produkto",

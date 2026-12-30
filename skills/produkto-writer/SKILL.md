@@ -96,6 +96,11 @@ the brand can't back.
 **If the brand sells products online:** product pages in a catalog have their own part at the end of
 `references/brand-pages.md`.
 
+**Software companies:** comparison and alternatives pages may name other companies. Use sourced facts,
+dated prices, and a real downside for every option, including the brand's own. The buying-guide rule
+that a guide does not name other brands applies to guides, not to comparison pages. Sourced statistics
+are fine. Invented facts are not.
+
 ### 4. Build the facts sheet
 Write `facts.md` before any draft, using the layout in `references/brief.md`:
 - every brand fact you'll rely on, word for word, with the page it came from;

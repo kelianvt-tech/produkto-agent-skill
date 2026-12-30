@@ -40,6 +40,8 @@ everything else yourself: what the company sells, who buys it, and which competi
 with. Make the output folder `produkto/<domain>/` in the current directory.
 
 Ask for at most **one** confirmation, and only of the prompt list, after you have written it.
+If the owner said to proceed with defaults, or this is an unattended `claude -p` run, do not wait.
+Use the prompt list you wrote and finish the run.
 
 ## Step 1: read the site
 
@@ -67,8 +69,8 @@ Follow `references/prompts.md`. Write **12 to 16 discovery prompts** a buyer wou
 prompts** that contain the company name. Named prompts stay out of the discovery score. Save `prompts.md`
 and also `questions.md` with the same list so older skills can still read it.
 
-Show the owner the list once. Let them cut or edit it. If they do not reply, continue with your list and
-say so in the report.
+Show the owner the list once. Let them cut or edit it. If they do not reply, or the run is unattended,
+continue with your list and say so in the report.
 
 **If the owner uses Produkto**, start from its tracked questions instead (`references/produkto-mcp.md`).
 **With DataForSEO**, add real search demand to each prompt (`references/dataforseo.md`).
@@ -111,7 +113,15 @@ Then:
 - Write the **source map**: the outside sites cited most, and whether each mentions the company.
 - Quote any **wrong fact** word for word, with the page it came from, into the answer's `wrong` field.
 
-## Step 5: site check
+## Step 5: competitor diagnosis
+
+Run `python3 scripts/diagnose.py produkto/<domain>`. Follow `references/diagnosis.md`. Read the
+competitor and third-party pages AI cites on lost prompts, compare them with the company's own pages,
+and write the concrete gap. Find lists, review sites, Reddit or forum threads and YouTube videos that
+name competitors but not the company. If the company already has a page for that prompt, mark it for
+an edit rather than a new page. Keep the scope bounded. A label such as "not mentioned" is not enough.
+
+## Step 6: site check
 
 Run `python3 scripts/site_check.py <site-url> produkto/<domain>`. It checks robots.txt for the crawlers
 behind Google, ChatGPT, and Claude, crawls a bounded set of key pages (pricing, features, compare, docs
@@ -120,15 +130,28 @@ HTML, counts the sitemap without silently trimming the total, and tries a crawle
 an honest caveat. Read `site-check.md`. Anything that blocks a crawler or hides the page goes to the top
 of the fixes. The full check is the produkto-site-health skill.
 
-## Step 6: the report
+## Step 7: the report and drafts
 
 Run `python3 scripts/report.py produkto/<domain>`, then edit `report.md` so every line is true to the
-files. The report has: a clear verdict, the scoreboard, competitors, why the company loses, wrong facts
-with sources, site problems, and ranked specific fixes tied to evidence. Follow `references/report.md`.
+files. The report has: a clear verdict, the scoreboard, competitors, why the company loses from
+`diagnosis.md`, wrong facts with sources, site problems, and ranked specific fixes tied to evidence.
+Follow `references/report.md`.
 
-Draft at most the top 3 fixes into `fixes/` if the evidence supports them: a pitch to a cited page
-(`references/offsite.md`), a missing guide (`references/articles.md`), or a crawler fix
-(`references/technical.md`). Store product pages follow `references/product-pages.md` only in store mode.
+Then write the default draft set in `references/drafts.md`: up to 8 pitches (`references/offsite.md`)
+and 3 to 5 substantive page drafts or edits. Company-mode pages follow `references/articles.md`.
+Store guides follow `references/store-articles.md`. Store product pages follow
+`references/product-pages.md` only in store mode. Crawler fixes follow `references/technical.md`.
+Each draft names the evidence and prompts it targets, and ends with the review checklist. Never
+publish or send.
+
+For an unattended full run from a checkout:
+
+```
+python3 skills/produkto-agent/scripts/audit.py <domain>
+```
+
+Then finish diagnosis reading, recommendation labels, the report edit and the drafts without waiting
+for confirmation.
 
 ## Finish
 

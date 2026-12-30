@@ -27,8 +27,14 @@ From a terminal instead: `claude plugin marketplace add kelianvt-tech/produkto-a
 
 Starts from a domain. Reads the site, writes the prompts buyers ask Google, ChatGPT, and Claude, collects
 genuine answers from fresh isolated Claude sessions, scores whether you are mentioned, recommended, or
-cited, checks key pages, and hands back one report with a verdict and ranked fixes. The other skills are
-optional follow-ups.
+cited, diagnoses why competitors win, checks key pages, and hands back one report plus a default set of
+drafts. The other skills are optional follow-ups.
+
+From a checkout, a full mechanical run is:
+
+```
+python3 skills/produkto-agent/scripts/audit.py yourcompany.com
+```
 
 ## The other skills
 

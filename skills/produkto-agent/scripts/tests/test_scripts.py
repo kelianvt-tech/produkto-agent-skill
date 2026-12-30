@@ -15,6 +15,7 @@ import company  # noqa: E402
 import site_check  # noqa: E402
 import score  # noqa: E402
 import collect  # noqa: E402
+import diagnose  # noqa: E402
 
 PAGE = '''<html lang="en"><head><title>Kit | Acme</title>
 <meta name="description" content="A small pod that watches for falls.">
@@ -438,6 +439,68 @@ def test_sitemap_inventory_does_not_silently_drop_the_count():
     report = site_check.sitemap_report(incomplete)
     assert report['count_complete'] is False
     assert 'incomplete' in report['note']
+
+
+class DiagnoseSite(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        pages = {
+            '/best': '<html><body><h1>Best issue trackers</h1><p>Rival Board is the usual pick for software teams.</p></body></html>',
+            '/rival': '<html><body><h1>Rival Board</h1><p>Rival Board pricing starts at $10. Built for software teams.</p></body></html>',
+        }
+        body = pages.get(self.path.split('?')[0])
+        if not body:
+            self.send_response(404)
+            self.end_headers()
+            return
+        data = body.encode()
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html')
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+def test_diagnose_finds_mention_gap_and_existing_page():
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), DiagnoseSite)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = 'http://127.0.0.1:%d' % srv.server_address[1]
+    d = tempfile.mkdtemp()
+    json.dump({
+        'origin': 'https://northwind.example', 'name': 'Northwind Issues',
+        'aliases': ['Northwind'],
+        'competitors': {'Rival Board': {'domain': '127.0.0.1', 'aliases': []}},
+        'pages': [{'url': 'https://northwind.example/for-software-teams',
+                   'title': 'Issue tracking for software teams', 'kind': 'use-case',
+                   'text': 'Northwind Issues is an issue tracker for a software team.'}],
+    }, open(os.path.join(d, 'company.json'), 'w'))
+    rows = [{
+        'id': 'p01', 'question': 'best issue tracker for a software team',
+        'engine': 'fixture', 'text': 'Rival Board is the usual pick.',
+        'cited': [base + '/best', base + '/rival'],
+        'recommended': ['Rival Board'],
+    }]
+    open(os.path.join(d, 'answers.jsonl'), 'w').write(json.dumps(rows[0]) + '\n')
+    json.dump({'by_answer': [{'id': 'p01', 'prompt': 'best issue tracker for a software team',
+                              'named_prompt': False, 'mentioned': False, 'recommended': False,
+                              'competitors_mentioned': ['Rival Board']}]},
+              open(os.path.join(d, 'score.json'), 'w'))
+    try:
+        subprocess.run([sys.executable, os.path.join(SCRIPTS, 'diagnose.py'), d, '--fetch', '4'],
+                       check=True, capture_output=True)
+    finally:
+        srv.shutdown()
+    out = json.load(open(os.path.join(d, 'diagnosis.json')))
+    assert out['lost_prompts'] == 1
+    assert out['pages_read'] >= 1
+    gap = out['diagnoses'][0]
+    assert gap['own_page'] and gap['own_page']['action'] == 'improve'
+    assert 'Improve that page' in gap['gap']
+    md = open(os.path.join(d, 'diagnosis.md')).read()
+    assert 'why the company loses' in md
+    assert '\u2014' not in md
 
 
 def test_report_writes_from_measured_files():

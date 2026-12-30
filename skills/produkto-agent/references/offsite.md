@@ -25,7 +25,7 @@ you found the address. **Never guess an email address.** If none is public, say 
 ## The pitch (one per page)
 - Greeting: a first name only when the page gives one; otherwise "Hi,".
 - First line: one friendly, plain line about their page, from its title ("I came across your guide to
-  night walks with dogs."). Never an invented compliment.
+  issue trackers for small software teams."). Never an invented compliment.
 - Next: what makes the company different (who runs it, where it's from, how it's made), only if the company
   says it. Then one sentence on why it fits their page.
 - Ask one thing: would they consider it for the page. Offer a free account or trial, if the owner agrees.

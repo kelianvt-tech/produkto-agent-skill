@@ -37,6 +37,7 @@ def main():
     company = load(folder, 'company.json') or load(folder, 'store.json')
     score = load(folder, 'score.json')
     site = load(folder, 'site-check.json')
+    diagnosis = load(folder, 'diagnosis.json')
     status = load(folder, 'collect-status.json')
     rows = load_rows(folder)
     name = company.get('name') or company.get('origin') or 'The company'
@@ -97,22 +98,36 @@ def main():
 
     L += ['## Why the company loses', '']
     losses = []
-    for s in score.get('by_answer') or []:
-        if s.get('named_prompt'):
-            continue
-        if s.get('recommended') is False:
-            if s.get('own_site_cited') and not s.get('mentioned'):
-                losses.append('Cited, not named: %s' % (s.get('prompt') or s.get('id')))
-            elif s.get('mentioned'):
-                losses.append('Named, not recommended: %s' % (s.get('prompt') or s.get('id')))
-            else:
-                losses.append('Not in the answer: %s' % (s.get('prompt') or s.get('id')))
-        elif s.get('recommended') is None and not s.get('mentioned'):
-            losses.append('Not mentioned: %s' % (s.get('prompt') or s.get('id')))
-    if losses:
-        L += ['- %s' % x for x in losses[:20]]
+    diagnoses = diagnosis.get('diagnoses') or []
+    if diagnoses:
+        for d in diagnoses[:12]:
+            L.append('- %s' % (d.get('prompt') or d.get('id') or 'prompt'))
+            L.append('  %s' % (d.get('gap') or 'No gap written.'))
+            losses.append(d.get('prompt') or d.get('id') or 'prompt')
+        gaps = diagnosis.get('mention_gap') or []
+        if gaps:
+            L += ['', 'Pages that name competitors and not the company:', '']
+            for g in gaps[:8]:
+                L.append('- %s (%s): names %s' % (
+                    g.get('url'), g.get('kind'), ', '.join(g.get('competitors_named') or [])))
     else:
-        L.append('- No lost discovery prompts recorded, or recommendation labels are still missing.')
+        for s in score.get('by_answer') or []:
+            if s.get('named_prompt'):
+                continue
+            if s.get('recommended') is False:
+                if s.get('own_site_cited') and not s.get('mentioned'):
+                    losses.append('Cited, not named: %s' % (s.get('prompt') or s.get('id')))
+                elif s.get('mentioned'):
+                    losses.append('Named, not recommended: %s' % (s.get('prompt') or s.get('id')))
+                else:
+                    losses.append('Not in the answer: %s' % (s.get('prompt') or s.get('id')))
+            elif s.get('recommended') is None and not s.get('mentioned'):
+                losses.append('Not mentioned: %s' % (s.get('prompt') or s.get('id')))
+        if losses:
+            L += ['- %s' % x for x in losses[:20]]
+            L.append('- Run diagnose.py for the concrete gap behind each lost prompt.')
+        else:
+            L.append('- No lost discovery prompts recorded, or recommendation labels are still missing.')
     L.append('')
 
     L += ['## Wrong facts', '']
